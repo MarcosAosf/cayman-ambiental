@@ -499,6 +499,19 @@
                     <div class="text-[#8FA885]" id="earth-coords-hud">LAT -10.82° · LON -65.34° · ALT 6.800 km</div>
                   </div>
 
+                  <!-- Pop-up / Hover Tooltip Card dos Pins e Biomas -->
+                  <div id="earth-pin-tooltip" class="absolute pointer-events-none opacity-0 scale-95 transition-all duration-200 z-30 font-sans max-w-[240px] bg-[#090D08]/95 border border-amber/70 rounded-xl p-3 shadow-2xl backdrop-blur-md -translate-x-1/2 -translate-y-full mb-2">
+                    <div class="flex items-center gap-1.5 mb-1">
+                      <span id="tooltip-pin-badge" class="font-mono text-[9px] uppercase tracking-wider px-2 py-0.5 rounded bg-amber/20 border border-amber text-amber font-bold">BIOMA / BASE</span>
+                    </div>
+                    <h5 id="tooltip-pin-title" class="text-xs font-bold text-[#F4F3EE] tracking-wide leading-tight">Nome do Ponto</h5>
+                    <p id="tooltip-pin-desc" class="text-[11px] text-[#8FA885] mt-1 leading-snug">Breve informação técnica da área ou base de atuação.</p>
+                    <div class="mt-2 pt-1.5 border-t border-white/10 flex items-center justify-between font-mono text-[9px] text-mutedtext">
+                      <span id="tooltip-pin-coords">LAT 0.00° · LON 0.00°</span>
+                      <span class="text-amber">Clique p/ Focar</span>
+                    </div>
+                  </div>
+
                   <!-- Controles Estilo Google Earth (+, -, Focar Brasil) -->
                   <div class="absolute top-3 right-3 flex flex-col gap-1.5 z-10">
                     <button onclick="resetEarthToBrazil()" title="Focar Brasil" class="w-8 h-8 rounded-lg bg-[#090D08]/85 hover:bg-amber hover:text-[#090D08] text-[#F4F3EE] border border-white/20 flex items-center justify-center font-mono text-xs font-bold transition-all shadow cursor-pointer">
@@ -3296,21 +3309,101 @@ contato@caymanambiental.com.br · +55 (65) 3000-0000
     let earthCurrentZoom = 12.5;
     let earthAutoRotate = true;
     let earthAutoRotateTimeout = null;
+    let earthRaycaster = new THREE.Raycaster();
+    let earthMouse = new THREE.Vector2();
+    let earthInteractiveObjects = [];
+    let hoveredEarthItem = null;
 
     const earthBiomeCoords = {
-      amazonia: { lat: -4.5, lon: -62.0, name: 'Amazônia Ocidental & Oriental', zoom: 10.5 },
-      cerrado: { lat: -14.5, lon: -48.5, name: 'Planalto Central & Cerrado', zoom: 11.0 },
-      pantanal: { lat: -17.5, lon: -56.8, name: 'Planície Pantaneira', zoom: 11.2 },
-      mata_atlantica: { lat: -22.5, lon: -44.5, name: 'Serra do Mar / Mata Atlântica', zoom: 11.0 },
-      caatinga: { lat: -8.8, lon: -39.5, name: 'Depressão Sertaneja / Caatinga', zoom: 11.2 },
-      pampa: { lat: -30.5, lon: -53.5, name: 'Campos Sulinos / Pampa', zoom: 11.2 }
+      amazonia: { 
+        lat: -4.5, 
+        lon: -62.0, 
+        name: 'Amazônia', 
+        fullName: 'Bioma Amazônia · Bacia Amazônica',
+        zoom: 10.5,
+        badge: 'BIOMA',
+        desc: 'Maior floresta tropical úmida do planeta. Monitoramento de mastofauna, avifauna e quelônios em florestas de terra firme e igapós.'
+      },
+      cerrado: { 
+        lat: -14.5, 
+        lon: -48.5, 
+        name: 'Cerrado', 
+        fullName: 'Bioma Cerrado · Planalto Central',
+        zoom: 11.0,
+        badge: 'BIOMA',
+        desc: 'Savana neotropical de alta biodiversidade. Estudos de impacto para agroindústria, energias renováveis e savanas arbustivas.'
+      },
+      pantanal: { 
+        lat: -17.5, 
+        lon: -56.8, 
+        name: 'Pantanal', 
+        fullName: 'Bioma Pantanal · Planície de Inundação',
+        zoom: 11.2,
+        badge: 'BIOMA',
+        desc: 'Maior área úmida continental do mundo. Foco em jacarés (Caiman yacare), grandes mamíferos e dinâmica hidrológica sazonal.'
+      },
+      mata_atlantica: { 
+        lat: -22.5, 
+        lon: -44.5, 
+        name: 'Mata Atlântica', 
+        fullName: 'Bioma Mata Atlântica · Serra do Mar',
+        zoom: 11.0,
+        badge: 'BIOMA',
+        desc: 'Hotspot global prioritário para conservação. Inventários de anfíbios, répteis e primatas em remanescentes florestais densos.'
+      },
+      caatinga: { 
+        lat: -8.8, 
+        lon: -39.5, 
+        name: 'Caatinga', 
+        fullName: 'Bioma Caatinga · Depressão Sertaneja',
+        zoom: 11.2,
+        badge: 'BIOMA',
+        desc: 'Único bioma exclusivamente brasileiro com vegetação xerófila e adaptações extremas para parques eólicos e solares.'
+      },
+      pampa: { 
+        lat: -30.5, 
+        lon: -53.5, 
+        name: 'Pampa', 
+        fullName: 'Bioma Pampa · Campos Sulinos',
+        zoom: 11.2,
+        badge: 'BIOMA',
+        desc: 'Estepes gramíneo-lenhosas do extremo sul. Diagnósticos para conservação de campos nativos e empreendimentos energéticos.'
+      }
     };
 
     const earthScientificBases = [
-      { name: 'Manaus · INPA/CEQUA', lat: -3.11, lon: -60.02, desc: 'Amazônia Central' },
-      { name: 'RO · T. Madeiramamoré', lat: -10.82, lon: -65.34, desc: 'Bacia do Madeira' },
-      { name: 'Cuiabá · UFMT', lat: -15.60, lon: -56.10, desc: 'Pantanal & Cerrado' },
-      { name: 'SP · UNESP / Butantan', lat: -22.88, lon: -48.44, desc: 'Mata Atlântica & Ecologia' }
+      { 
+        name: 'Manaus · INPA/CEQUA', 
+        lat: -3.11, 
+        lon: -60.02, 
+        area: 'Amazônia Central', 
+        badge: 'BASE TÉCNICA',
+        desc: 'Centro de estudos de quelônios aquáticos e ecologia fluvial amazônica em parceria com o INPA.' 
+      },
+      { 
+        name: 'RO · T. Madeira-Mamoré', 
+        lat: -10.82, 
+        lon: -65.34, 
+        area: 'Bacia do Rio Madeira', 
+        badge: 'EXPEDIÇÃO CIENTÍFICA',
+        desc: 'Monitoramento hidroelétrico, ictiofauna e herpetofauna ribeirinha na calha do Rio Madeira.' 
+      },
+      { 
+        name: 'Cuiabá · UFMT', 
+        lat: -15.60, 
+        lon: -56.10, 
+        area: 'Pantanal & Cerrado', 
+        badge: 'BASE TÉCNICA',
+        desc: 'Vínculo acadêmico de pós-graduação em Zoologia, levantamentos de vertebrados e ecologia térmica.' 
+      },
+      { 
+        name: 'SP · UNESP / Butantan', 
+        lat: -22.88, 
+        lon: -48.44, 
+        area: 'Mata Atlântica', 
+        badge: 'BASE TÉCNICA',
+        desc: 'Origem acadêmica UNESP Botucatu e colaborações científicas em venenos, répteis e taxonomia.' 
+      }
     ];
 
     function latLonToSpherePos(lat, lon, radius) {
@@ -3462,6 +3555,8 @@ contato@caymanambiental.com.br · +55 (65) 3000-0000
       earthGlobeGroup.add(earthAtmosphereMesh);
 
       // Add Biome region hotspot markers on globe
+      earthInteractiveObjects = [];
+
       Object.keys(earthBiomeCoords).forEach(key => {
         const b = earthBiomeCoords[key];
         const pos = latLonToSpherePos(b.lat, b.lon, globeRadius * 1.008);
@@ -3485,6 +3580,24 @@ contato@caymanambiental.com.br · +55 (65) 3000-0000
         const dotMesh = new THREE.Mesh(dotGeo, dotMat);
         dotMesh.position.copy(latLonToSpherePos(b.lat, b.lon, globeRadius * 1.015));
         earthGlobeGroup.add(dotMesh);
+
+        // Invisible larger hit sphere for smooth hover detection
+        const hitGeo = new THREE.SphereGeometry(0.35, 12, 12);
+        const hitMat = new THREE.MeshBasicMaterial({ visible: false });
+        const hitMesh = new THREE.Mesh(hitGeo, hitMat);
+        hitMesh.position.copy(latLonToSpherePos(b.lat, b.lon, globeRadius * 1.02));
+        hitMesh.userData = {
+          type: 'biome',
+          key: key,
+          badge: b.badge || 'BIOMA BRASILEIRO',
+          title: b.name,
+          desc: b.desc,
+          area: b.fullName,
+          lat: b.lat,
+          lon: b.lon
+        };
+        earthGlobeGroup.add(hitMesh);
+        earthInteractiveObjects.push(hitMesh);
       });
 
       // Add 4 Scientific Base Pins
@@ -3504,13 +3617,84 @@ contato@caymanambiental.com.br · +55 (65) 3000-0000
         const headMesh = new THREE.Mesh(headGeo, headMat);
         headMesh.position.copy(pinTopPos);
         earthGlobeGroup.add(headMesh);
+
+        // Invisible larger hit sphere for base pin hover
+        const pinHitGeo = new THREE.SphereGeometry(0.35, 12, 12);
+        const pinHitMat = new THREE.MeshBasicMaterial({ visible: false });
+        const pinHitMesh = new THREE.Mesh(pinHitGeo, pinHitMat);
+        pinHitMesh.position.copy(pinTopPos);
+        pinHitMesh.userData = {
+          type: 'base',
+          badge: base.badge || 'BASE TÉCNICA',
+          title: base.name,
+          desc: base.desc,
+          area: base.area,
+          lat: base.lat,
+          lon: base.lon
+        };
+        earthGlobeGroup.add(pinHitMesh);
+        earthInteractiveObjects.push(pinHitMesh);
       });
+
+      // Tooltip Card Element
+      const tooltipEl = document.getElementById('earth-pin-tooltip');
+      const tooltipBadge = document.getElementById('tooltip-pin-badge');
+      const tooltipTitle = document.getElementById('tooltip-pin-title');
+      const tooltipDesc = document.getElementById('tooltip-pin-desc');
+      const tooltipCoords = document.getElementById('tooltip-pin-coords');
+
+      function hideTooltip() {
+        if (!tooltipEl) return;
+        tooltipEl.classList.add('opacity-0', 'scale-95');
+        tooltipEl.classList.remove('opacity-100', 'scale-100');
+        hoveredEarthItem = null;
+        canvas.style.cursor = earthIsDragging ? 'grabbing' : 'grab';
+      }
+
+      function checkPinHover(event) {
+        if (!tooltipEl || earthIsDragging) {
+          hideTooltip();
+          return;
+        }
+
+        const rect = canvas.getBoundingClientRect();
+        earthMouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+        earthMouse.y = - ((event.clientY - rect.top) / rect.height) * 2 + 1;
+
+        earthRaycaster.setFromCamera(earthMouse, earthCamera);
+        const intersects = earthRaycaster.intersectObjects(earthInteractiveObjects, false);
+
+        if (intersects.length > 0) {
+          const hit = intersects[0].object.userData;
+          hoveredEarthItem = hit;
+
+          if (tooltipBadge) tooltipBadge.textContent = hit.badge;
+          if (tooltipTitle) {
+            tooltipTitle.textContent = hit.type === 'biome' ? hit.area : `${hit.title} — ${hit.area}`;
+          }
+          if (tooltipDesc) tooltipDesc.textContent = hit.desc;
+          if (tooltipCoords) tooltipCoords.textContent = `LAT ${hit.lat.toFixed(2)}° · LON ${hit.lon.toFixed(2)}°`;
+
+          // Position tooltip relative to container bounds
+          const posX = event.clientX - rect.left;
+          const posY = event.clientY - rect.top;
+          tooltipEl.style.left = `${Math.min(Math.max(posX, 120), rect.width - 120)}px`;
+          tooltipEl.style.top = `${Math.max(posY - 12, 60)}px`;
+
+          tooltipEl.classList.remove('opacity-0', 'scale-95');
+          tooltipEl.classList.add('opacity-100', 'scale-100');
+          canvas.style.cursor = 'pointer';
+        } else {
+          hideTooltip();
+        }
+      }
 
       // Drag controls (Google Earth style)
       canvas.addEventListener('mousedown', (e) => {
         earthIsDragging = true;
         earthAutoRotate = false;
         earthPrevMouse = { x: e.clientX, y: e.clientY };
+        hideTooltip();
       });
 
       window.addEventListener('mouseup', () => {
@@ -3520,13 +3704,40 @@ contato@caymanambiental.com.br · +55 (65) 3000-0000
       });
 
       canvas.addEventListener('mousemove', (e) => {
-        if (!earthIsDragging) return;
-        const deltaX = e.clientX - earthPrevMouse.x;
-        const deltaY = e.clientY - earthPrevMouse.y;
-        earthTargetRot.y += deltaX * 0.006;
-        earthTargetRot.x = Math.max(-1.4, Math.min(1.4, earthTargetRot.x + deltaY * 0.006));
-        earthPrevMouse = { x: e.clientX, y: e.clientY };
-        updateEarthCoordinatesHUD();
+        if (earthIsDragging) {
+          const deltaX = e.clientX - earthPrevMouse.x;
+          const deltaY = e.clientY - earthPrevMouse.y;
+          earthTargetRot.y += deltaX * 0.006;
+          earthTargetRot.x = Math.max(-1.4, Math.min(1.4, earthTargetRot.x + deltaY * 0.006));
+          earthPrevMouse = { x: e.clientX, y: e.clientY };
+          updateEarthCoordinatesHUD();
+        } else {
+          checkPinHover(e);
+        }
+      });
+
+      canvas.addEventListener('mouseleave', () => {
+        hideTooltip();
+      });
+
+      // Click on pin or biome marker focuses it
+      canvas.addEventListener('click', (e) => {
+        if (!hoveredEarthItem) return;
+        if (hoveredEarthItem.type === 'biome' && hoveredEarthItem.key) {
+          selectBrazilBiome(hoveredEarthItem.key);
+        } else if (hoveredEarthItem.type === 'base') {
+          earthAutoRotate = false;
+          clearTimeout(earthAutoRotateTimeout);
+          earthAutoRotateTimeout = setTimeout(() => { earthAutoRotate = true; }, 8000);
+
+          earthTargetRot.x = (hoveredEarthItem.lat * Math.PI) / 180;
+          earthTargetRot.y = - (hoveredEarthItem.lon + 90) * (Math.PI / 180);
+          earthTargetZoom = 10.8;
+
+          const titleEl = document.getElementById('earth-target-name');
+          if (titleEl) titleEl.textContent = hoveredEarthItem.title.toUpperCase();
+          updateEarthCoordinatesHUD(hoveredEarthItem.lat, hoveredEarthItem.lon, '2900');
+        }
       });
 
       // Touch controls
