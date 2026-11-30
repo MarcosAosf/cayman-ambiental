@@ -1,0 +1,3254 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cayman — Ciência e Meio Ambiente</title>
+  <meta name="description" content="Consultoria ambiental especializada fundada por Rafael Benetti. Estudos de fauna, flora, licenciamento, recuperação de áreas degradadas e Drone Thermal em todo o Brasil." />
+
+  <!-- Google Fonts: Bebas Neue, Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Three.js (r128) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Bebas Neue"', 'sans-serif'],
+            sans: ['"Inter"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            void: 'var(--bg-primary)',
+            canopy: 'var(--bg-secondary)',
+            elevated: 'var(--bg-elevated)',
+            offwhite: 'var(--text-primary)',
+            mutedtext: 'var(--text-muted)',
+            sage: 'var(--accent-sage)',
+            amber: {
+              DEFAULT: '#F8AA14',
+              text: 'var(--accent-amber-text)',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* =========================================================
+       DUAL-THEME DESIGN TOKENS (DARK MODE & LIGHT MODE)
+       ========================================================= */
+    :root,
+    html[data-theme="dark"] {
+      --bg-primary: #090D08;
+      --bg-secondary: #1A1D0B;
+      --bg-elevated: #12160F;
+      --nav-bg: rgba(9, 13, 8, 0.88);
+      --border-subtle: rgba(244, 243, 238, 0.12);
+      --border-strong: rgba(248, 170, 20, 0.45);
+      --text-primary: #F4F3EE;
+      --text-muted: #B6BDAB;
+      --accent-sage: #8FA885;
+      --accent-amber-text: #F8AA14;
+      --card-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.75);
+    }
+
+    html[data-theme="light"] {
+      --bg-primary: #F4F3EE;
+      --bg-secondary: #EAE8DF;
+      --bg-elevated: #FFFFFF;
+      --nav-bg: rgba(244, 243, 238, 0.92);
+      --border-subtle: rgba(20, 23, 10, 0.13);
+      --border-strong: rgba(212, 138, 0, 0.55);
+      --text-primary: #14170A;
+      --text-muted: #4A5142;
+      --accent-sage: #4B6643;
+      --accent-amber-text: #C47D00;
+      --card-shadow: 0 18px 36px -14px rgba(20, 23, 10, 0.1);
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    .hud-nav {
+      background: var(--nav-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-subtle);
+      transition: background-color 0.3s ease, border-color 0.3s ease;
+    }
+
+    .surface-card {
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--card-shadow);
+      transition: transform 0.3s ease, border-color 0.3s ease, background-color 0.3s ease;
+    }
+
+    .surface-card:hover {
+      border-color: var(--border-strong);
+    }
+
+    .adaptive-border {
+      border-color: var(--border-subtle);
+    }
+
+    /* =========================================================
+       HERO VIDEO: FULL CLARITY & VISIBILITY (NO HEAVY OVERLAY)
+       ========================================================= */
+    .hero-video-vignette {
+      background: linear-gradient(
+        90deg,
+        rgba(9, 13, 8, 0.62) 0%,
+        rgba(9, 13, 8, 0.22) 55%,
+        rgba(9, 13, 8, 0.05) 100%
+      );
+    }
+
+    .hero-video-bottom-fade {
+      background: linear-gradient(
+        to top,
+        rgba(9, 13, 8, 0.55) 0%,
+        rgba(9, 13, 8, 0.08) 32%,
+        transparent 100%
+      );
+    }
+
+    .hero-text-shadow {
+      text-shadow: 0 2px 18px rgba(0, 0, 0, 0.72), 0 1px 3px rgba(0, 0, 0, 0.85);
+    }
+
+    /* Photo Heroes on Sobre, Serviços & Contato */
+    .photo-hero-vignette {
+      background: linear-gradient(
+        90deg,
+        rgba(9, 13, 8, 0.76) 0%,
+        rgba(9, 13, 8, 0.42) 55%,
+        rgba(9, 13, 8, 0.18) 100%
+      );
+    }
+
+    /* Page View Switching */
+    .page-view {
+      display: none;
+      animation: pageFadeIn 0.35s ease-out;
+    }
+    .page-view.active-view {
+      display: block;
+    }
+    @keyframes pageFadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Continuous Wildlife Marquee */
+    @keyframes marqueeScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    .fauna-marquee-track {
+      display: flex;
+      width: max-content;
+      animation: marqueeScroll 34s linear infinite;
+    }
+    .fauna-marquee-track:hover {
+      animation-play-state: paused;
+    }
+
+    /* 3D Canvas */
+    #webgl-viewport {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+      touch-action: none;
+    }
+    #webgl-viewport:active {
+      cursor: grabbing;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: var(--bg-primary); }
+    ::-webkit-scrollbar-thumb { background: var(--bg-secondary); border-radius: 9999px; border: 1px solid rgba(248, 170, 20, 0.45); }
+    ::-webkit-scrollbar-thumb:hover { background: #F8AA14; }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-amber selection:text-[#090D08] overflow-x-hidden flex flex-col min-h-screen">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-6 right-6 z-50 flex flex-col gap-3 pointer-events-none"></div>
+
+  <!-- ========================================================= -->
+  <!-- FIXED TOP NAVIGATION BAR                                  -->
+  <!-- ========================================================= -->
+  <header class="fixed top-0 left-0 right-0 z-40 hud-nav">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-20">
+        
+        <!-- Official Logo -->
+        <a href="#inicio" onclick="navigateTo('inicio', event)" class="flex items-center gap-3 group focus:outline-none">
+          <div class="h-12 px-2.5 rounded-xl bg-[#1A1D0B] border border-amber/35 flex items-center justify-center overflow-hidden shadow-sm group-hover:border-amber transition-colors">
+            <img 
+              src="assets/logo%20(2).webp" 
+              data-fallback-1="https://cayman-eta.vercel.app/assets/logo (2).webp"
+              alt="Cayman Consultoria" 
+              class="h-10 w-auto object-contain"
+              onerror="if(!this.dataset.triedLocal){this.dataset.triedLocal='1';this.src=this.dataset.fallback1;}else{this.style.display='none';this.nextElementSibling.style.display='flex';}"
+            />
+            <span class="hidden font-display text-2xl tracking-[0.14em] text-[#F4F3EE] px-1">CAYMAN</span>
+          </div>
+          <span class="hidden lg:inline-block font-mono text-[10px] tracking-[0.2em] uppercase text-sage border-l adaptive-border pl-3" data-i18n="nav_sub">
+            Ciência e Meio Ambiente
+          </span>
+        </a>
+
+        <!-- Desktop 4-Page Navigation Tabs -->
+        <nav class="hidden md:flex items-center gap-8 text-sm font-medium">
+          <a href="#inicio" onclick="navigateTo('inicio', event)" data-nav-target="inicio" class="nav-tab-link py-2 border-b-2 border-amber text-amber-text font-semibold transition-colors" data-i18n="nav_home">Início</a>
+          <a href="#sobre" onclick="navigateTo('sobre', event)" data-nav-target="sobre" class="nav-tab-link py-2 border-b-2 border-transparent text-offwhite hover:text-amber-text transition-colors" data-i18n="nav_about">Sobre</a>
+          <a href="#servicos" onclick="navigateTo('servicos', event)" data-nav-target="servicos" class="nav-tab-link py-2 border-b-2 border-transparent text-offwhite hover:text-amber-text transition-colors" data-i18n="nav_services">Serviços</a>
+          <a href="#contato" onclick="navigateTo('contato', event)" data-nav-target="contato" class="nav-tab-link py-2 border-b-2 border-transparent text-offwhite hover:text-amber-text transition-colors" data-i18n="nav_contact">Contato</a>
+        </nav>
+
+        <!-- Right Controls: Dark/Light Theme Button + PT/EN Switcher + Mobile Hamburger -->
+        <div class="flex items-center gap-2.5 sm:gap-3">
+          <!-- Dark / Light Mode Toggle -->
+          <button 
+            id="theme-toggle-btn" 
+            onclick="toggleColorTheme()" 
+            aria-label="Alternar Dark Mode e Light Mode"
+            class="flex items-center gap-2 px-3 py-2 rounded-full bg-canopy border adaptive-border hover:border-amber text-offwhite font-mono text-xs transition-all cursor-pointer"
+          >
+            <i id="theme-icon-sun" data-lucide="sun" class="w-4 h-4 text-amber hidden"></i>
+            <i id="theme-icon-moon" data-lucide="moon" class="w-4 h-4 text-amber"></i>
+            <span id="theme-label-text" class="hidden sm:inline font-semibold">Escuro</span>
+          </button>
+
+          <!-- Language Switcher PT / EN -->
+          <div class="flex items-center bg-canopy border adaptive-border rounded-full p-1 font-mono text-xs">
+            <button id="lang-pt" onclick="setLanguage('pt')" class="px-2.5 py-1 rounded-full bg-amber text-[#090D08] font-bold transition-all cursor-pointer">PT</button>
+            <button id="lang-en" onclick="setLanguage('en')" class="px-2.5 py-1 rounded-full text-mutedtext hover:text-offwhite transition-all cursor-pointer">EN</button>
+          </div>
+
+          <!-- Mobile Hamburger -->
+          <button id="mobile-menu-btn" aria-label="Abrir Menu" class="md:hidden p-2.5 rounded-xl bg-canopy border adaptive-border text-offwhite hover:border-amber">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Menu -->
+    <div id="mobile-menu" class="hidden md:hidden bg-canopy border-b adaptive-border px-4 pt-3 pb-5 space-y-1.5 shadow-xl">
+      <a href="#inicio" onclick="navigateTo('inicio', event)" data-nav-target="inicio" class="nav-tab-link block px-3.5 py-2.5 rounded-xl text-base font-semibold bg-amber/15 text-amber-text" data-i18n="nav_home">Início</a>
+      <a href="#sobre" onclick="navigateTo('sobre', event)" data-nav-target="sobre" class="nav-tab-link block px-3.5 py-2.5 rounded-xl text-base font-medium text-offwhite hover:bg-elevated" data-i18n="nav_about">Sobre</a>
+      <a href="#servicos" onclick="navigateTo('servicos', event)" data-nav-target="servicos" class="nav-tab-link block px-3.5 py-2.5 rounded-xl text-base font-medium text-offwhite hover:bg-elevated" data-i18n="nav_services">Serviços</a>
+      <a href="#contato" onclick="navigateTo('contato', event)" data-nav-target="contato" class="nav-tab-link block px-3.5 py-2.5 rounded-xl text-base font-medium text-offwhite hover:bg-elevated" data-i18n="nav_contact">Contato</a>
+    </div>
+  </header>
+
+  <!-- ========================================================= -->
+  <!-- MAIN MULTI-PAGE CONTAINER                                 -->
+  <!-- ========================================================= -->
+  <main class="flex-grow pt-20">
+
+    <!-- ======================================================= -->
+    <!-- PÁGINA 1: INÍCIO (#inicio)                              -->
+    <!-- ======================================================= -->
+    <div id="view-inicio" class="page-view active-view">
+      
+      <!-- HERO COM VÍDEO 100% VISÍVEL E NÍTIDO -->
+      <section class="relative min-h-[88vh] flex items-center overflow-hidden bg-[#090D08]">
+        <video 
+          id="hero-video-el"
+          class="absolute inset-0 w-full h-full object-cover z-0"
+          autoplay 
+          muted 
+          loop 
+          playsinline 
+          preload="auto"
+          poster="assets/quem_somos_equipe.webp"
+        >
+          <source src="assets/hero_video.mp4" type="video/mp4" />
+          <source src="assets/hero_video.mp4" type="video/mp4" />
+        </video>
+
+        <!-- Vinheta lateral e inferior leve (sem opacidade pesada ou blur para jamais tampar o vídeo) -->
+        <div class="absolute inset-0 z-[1] hero-video-vignette pointer-events-none"></div>
+        <div class="absolute inset-0 z-[1] hero-video-bottom-fade pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full py-20">
+          <div class="max-w-2xl space-y-6">
+            <p class="font-mono text-xs font-semibold uppercase tracking-[0.22em] text-[#8FA885] hero-text-shadow" data-i18n="home_eyebrow">
+              Consultoria Ambiental · Brasil
+            </p>
+            <h1 class="font-display text-6xl sm:text-8xl lg:text-[108px] tracking-wide leading-[0.9] text-[#F4F3EE] hero-text-shadow">
+              <span data-i18n="home_h1_1">CIÊNCIA</span><br />
+              <span class="text-amber" data-i18n="home_h1_2">APLICADA.</span>
+            </h1>
+            <p class="text-base sm:text-xl text-[#F4F3EE] leading-relaxed font-normal hero-text-shadow" data-i18n="home_p">
+              10 anos de expertise em licenciamento ambiental, estudos de fauna e flora e recuperação de áreas degradadas em diversas regiões do Brasil.
+            </p>
+            <div class="flex flex-wrap gap-4 pt-2">
+              <a href="#servicos" onclick="navigateTo('servicos', event)" class="inline-flex items-center gap-2.5 bg-amber hover:bg-amber-400 text-[#090D08] font-display tracking-wider text-lg px-7 py-3.5 rounded-xl transition-all shadow-lg">
+                <span data-i18n="home_cta_1">Nossos Serviços</span>
+                <i data-lucide="arrow-right" class="w-5 h-5"></i>
+              </a>
+              <a href="#sobre" onclick="navigateTo('sobre', event)" class="inline-flex items-center gap-2.5 bg-[#090D08]/55 hover:bg-[#090D08]/80 text-[#F4F3EE] border border-white/40 hover:border-amber font-display tracking-wider text-lg px-7 py-3.5 rounded-xl transition-all">
+                <span data-i18n="home_cta_2">Quem Somos</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SEÇÃO QUEM SOMOS + MÉTRICAS -->
+      <section class="py-24 bg-void border-t adaptive-border">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="font-mono text-xs uppercase tracking-[0.22em] text-sage mb-6 flex items-center gap-3">
+            <span class="w-8 h-[2px] bg-amber"></span>
+            <span data-i18n="home_about_kicker">Quem Somos</span>
+          </div>
+
+          <div class="grid lg:grid-cols-12 gap-10 items-stretch">
+            <!-- Card com imagem de fundo oficial "quem_somos_equipe.webp" -->
+            <div class="lg:col-span-6 relative rounded-2xl overflow-hidden min-h-[380px] flex flex-col justify-end p-8 sm:p-10 bg-[#1A1D0B] border border-amber/30 shadow-xl">
+              <img 
+                src="assets/quem_somos_equipe.webp" 
+                data-fallback-1="https://cayman-eta.vercel.app/assets/quem_somos_equipe.webp"
+                alt="Instinto e Leitura — Equipe Cayman"
+                class="absolute inset-0 w-full h-full object-cover object-center"
+                onerror="handleImageFallback(this, 'Equipe Cayman')"
+              />
+              <div class="absolute inset-0 bg-gradient-to-t from-[#090D08]/90 via-[#090D08]/35 to-transparent"></div>
+              <div class="relative z-10">
+                <div class="font-mono text-xs uppercase tracking-[0.2em] text-[#8FA885] mb-2" data-i18n="home_card_label">
+                  Instinto e Leitura
+                </div>
+                <h2 class="font-display text-4xl sm:text-5xl tracking-wide leading-[0.96] text-[#F4F3EE]">
+                  <span data-i18n="home_card_1">INSTINTO</span><br />
+                  <span class="text-amber" data-i18n="home_card_2">AGUÇADO.</span><br />
+                  <span data-i18n="home_card_3">LEITURA PRECISA.</span>
+                </h2>
+              </div>
+            </div>
+
+            <!-- Texto Institucional -->
+            <div class="lg:col-span-6 flex flex-col justify-center space-y-5">
+              <p class="text-base sm:text-lg text-mutedtext leading-relaxed" data-i18n="home_about_p1">
+                Fundada em 2022 por Rafael Benetti, biólogo pela UNESP e mestre em Zoologia pela UFMT, a Cayman nasceu para preencher a distância entre a ciência de base e sua aplicação prática no licenciamento ambiental.
+              </p>
+              <p class="text-base sm:text-lg text-mutedtext leading-relaxed" data-i18n="home_about_p2">
+                O nome Cayman não é coincidência. É o gênero dos jacarés: animais de instinto aguçado, presença silenciosa e leitura precisa do ambiente. Uma metáfora ideal para o seu trabalho.
+              </p>
+              <div class="pt-2">
+                <a href="#sobre" onclick="navigateTo('sobre', event)" class="inline-flex items-center gap-2.5 bg-amber hover:bg-amber-400 text-[#090D08] font-display tracking-wider text-lg px-7 py-3.5 rounded-xl transition-all shadow-md">
+                  <span data-i18n="home_about_btn">Conheça a História</span>
+                  <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4 Métricas em Destaque -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mt-16 pt-12 border-t adaptive-border">
+            <div class="surface-card rounded-2xl p-6">
+              <div class="font-display text-5xl sm:text-6xl text-offwhite leading-none">10<span class="text-amber">+</span></div>
+              <div class="font-mono text-xs uppercase tracking-wider text-mutedtext mt-2" data-i18n="stat_1">Anos de Experiência</div>
+            </div>
+            <div class="surface-card rounded-2xl p-6">
+              <div class="font-display text-5xl sm:text-6xl text-offwhite leading-none">04</div>
+              <div class="font-mono text-xs uppercase tracking-wider text-mutedtext mt-2" data-i18n="stat_2">Áreas de Atuação</div>
+            </div>
+            <div class="surface-card rounded-2xl p-6">
+              <div class="font-display text-5xl sm:text-6xl text-offwhite leading-none">07<span class="text-amber">+</span></div>
+              <div class="font-mono text-xs uppercase tracking-wider text-mutedtext mt-2" data-i18n="stat_3">Grandes Clientes</div>
+            </div>
+            <div class="surface-card rounded-2xl p-6">
+              <div class="font-display text-5xl sm:text-6xl text-offwhite leading-none">05<span class="text-amber">+</span></div>
+              <div class="font-mono text-xs uppercase tracking-wider text-mutedtext mt-2" data-i18n="stat_4">Biomas Atendidos</div>
+            </div>
+          </div>
+
+          <!-- SETORES & OPERAÇÕES ATENDIDAS (PROVA SOCIAL TÉCNICA) -->
+          <div class="mt-14 pt-12 border-t adaptive-border">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+              <div>
+                <div class="font-mono text-xs uppercase tracking-[0.22em] text-sage mb-2 flex items-center gap-3">
+                  <span class="w-8 h-[2px] bg-amber"></span>
+                  <span data-i18n="sectors_kicker">Setores & Operações de Campo</span>
+                </div>
+                <h3 class="font-display text-3xl sm:text-4xl tracking-wide text-offwhite" data-i18n="sectors_title">
+                  EXPERIÊNCIA EM GRANDES EMPREENDIMENTOS
+                </h3>
+              </div>
+              <p class="font-mono text-xs text-mutedtext max-w-md" data-i18n="sectors_sub">
+                Histórico consolidado em operações de grande porte — incluindo atuação em projetos como Votorantim — com segurança jurídica e rigor técnico.
+              </p>
+            </div>
+
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div class="surface-card rounded-2xl p-5 flex items-start gap-4">
+                <div class="w-11 h-11 rounded-xl bg-amber/15 border border-amber/35 flex items-center justify-center shrink-0 text-amber-text">
+                  <i data-lucide="pickaxe" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <h4 class="font-display text-2xl tracking-wide text-offwhite" data-i18n="sec_1_t">MINERAÇÃO</h4>
+                  <p class="text-xs text-mutedtext leading-relaxed mt-1" data-i18n="sec_1_d">EIA/RIMA, monitoramento contínuo de fauna, supressão vegetal e PRADs de áreas mineradas.</p>
+                </div>
+              </div>
+
+              <div class="surface-card rounded-2xl p-5 flex items-start gap-4">
+                <div class="w-11 h-11 rounded-xl bg-amber/15 border border-amber/35 flex items-center justify-center shrink-0 text-amber-text">
+                  <i data-lucide="zap" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <h4 class="font-display text-2xl tracking-wide text-offwhite" data-i18n="sec_2_t">ENERGIA</h4>
+                  <p class="text-xs text-mutedtext leading-relaxed mt-1" data-i18n="sec_2_d">Linhas de transmissão, PCHs, UHEs e parques solares com afugentamento e resgate de fauna.</p>
+                </div>
+              </div>
+
+              <div class="surface-card rounded-2xl p-5 flex items-start gap-4">
+                <div class="w-11 h-11 rounded-xl bg-amber/15 border border-amber/35 flex items-center justify-center shrink-0 text-amber-text">
+                  <i data-lucide="route" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <h4 class="font-display text-2xl tracking-wide text-offwhite" data-i18n="sec_3_t">INFRAESTRUTURA</h4>
+                  <p class="text-xs text-mutedtext leading-relaxed mt-1" data-i18n="sec_3_d">Rodovias, ferrovias e intervenções em APPs e corpos d'água com atendimento a condicionantes.</p>
+                </div>
+              </div>
+
+              <div class="surface-card rounded-2xl p-5 flex items-start gap-4">
+                <div class="w-11 h-11 rounded-xl bg-amber/15 border border-amber/35 flex items-center justify-center shrink-0 text-amber-text">
+                  <i data-lucide="sprout" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <h4 class="font-display text-2xl tracking-wide text-offwhite" data-i18n="sec_4_t">AGRONEGÓCIO</h4>
+                  <p class="text-xs text-mutedtext leading-relaxed mt-1" data-i18n="sec_4_d">Inventários florísticos, compensação ambiental e varredura térmica FLIR em propriedades rurais.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- MAPA INTERATIVO DE ATUAÇÃO POR BIOMAS DO BRASIL -->
+          <div class="mt-16 pt-12 border-t adaptive-border">
+            <div class="font-mono text-xs uppercase tracking-[0.22em] text-sage mb-3 flex items-center gap-3">
+              <span class="w-8 h-[2px] bg-amber"></span>
+              <span data-i18n="map_kicker">Cobertura Nacional · 05+ Biomas</span>
+            </div>
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+              <h3 class="font-display text-4xl sm:text-5xl tracking-wide text-offwhite leading-none" data-i18n="map_title">
+                MAPA INTERATIVO DE ATUAÇÃO
+              </h3>
+              <p class="text-xs sm:text-sm text-mutedtext max-w-lg" data-i18n="map_sub">
+                Selecione um bioma no mapa ou nos filtros abaixo para consultar os estados atendidos, protocolos de fauna/flora e tecnologias aplicadas em campo.
+              </p>
+            </div>
+
+            <div class="grid lg:grid-cols-12 gap-8 items-center">
+              <!-- Mapa SVG Estilizado do Brasil por Biomas -->
+              <div class="lg:col-span-6 surface-card rounded-2xl p-6 sm:p-8 flex flex-col items-center justify-center relative overflow-hidden">
+                <div class="w-full flex items-center justify-between font-mono text-[11px] text-mutedtext mb-3">
+                  <span>BRASIL · ZONAS BIOGEOGRÁFICAS</span>
+                  <span class="text-amber-text font-semibold" id="map-active-badge">AMAZÔNIA</span>
+                </div>
+
+                <svg id="brazil-biomes-svg" viewBox="0 0 460 440" class="w-full max-w-[400px] h-auto select-none">
+                  <!-- Amazônia (Norte / Noroeste) -->
+                  <path id="biome-path-amazonia" onclick="selectBrazilBiome('amazonia')" class="cursor-pointer transition-all duration-300"
+                    d="M 110,45 L 185,32 L 245,55 L 275,95 L 265,155 L 210,185 L 160,195 L 105,180 L 42,165 L 32,125 L 68,85 Z"
+                    fill="rgba(248, 170, 20, 0.35)" stroke="#F8AA14" stroke-width="2.5" />
+
+                  <!-- Caatinga (Nordeste Semiárido) -->
+                  <path id="biome-path-caatinga" onclick="selectBrazilBiome('caatinga')" class="cursor-pointer transition-all duration-300"
+                    d="M 275,95 L 365,98 L 415,132 L 402,188 L 352,208 L 320,175 L 265,155 Z"
+                    fill="rgba(143, 168, 133, 0.16)" stroke="#8FA885" stroke-width="1.5" />
+
+                  <!-- Cerrado (Brasil Central) -->
+                  <path id="biome-path-cerrado" onclick="selectBrazilBiome('cerrado')" class="cursor-pointer transition-all duration-300"
+                    d="M 210,185 L 265,155 L 320,175 L 345,225 L 315,285 L 245,305 L 195,265 L 180,220 Z"
+                    fill="rgba(143, 168, 133, 0.16)" stroke="#8FA885" stroke-width="1.5" />
+
+                  <!-- Pantanal (Oeste / MT e MS) -->
+                  <path id="biome-path-pantanal" onclick="selectBrazilBiome('pantanal')" class="cursor-pointer transition-all duration-300"
+                    d="M 148,215 L 180,220 L 195,265 L 185,312 L 145,302 L 138,255 Z"
+                    fill="rgba(143, 168, 133, 0.16)" stroke="#8FA885" stroke-width="1.5" />
+
+                  <!-- Mata Atlântica (Faixa Leste / Sudeste / Sul) -->
+                  <path id="biome-path-mata_atlantica" onclick="selectBrazilBiome('mata_atlantica')" class="cursor-pointer transition-all duration-300"
+                    d="M 352,208 L 402,188 L 388,265 L 335,328 L 275,375 L 235,412 L 202,388 L 225,342 L 245,305 L 315,285 L 345,225 Z"
+                    fill="rgba(143, 168, 133, 0.16)" stroke="#8FA885" stroke-width="1.5" />
+
+                  <!-- Pins de Base & Expedições -->
+                  <g class="pointer-events-none">
+                    <!-- Manaus / INPA -->
+                    <circle cx="155" cy="108" r="5" fill="#F8AA14" />
+                    <text x="165" y="112" fill="#F4F3EE" font-family="JetBrains Mono, monospace" font-size="9">MANAUS · INPA/CEQUA</text>
+                    <!-- Rondônia / Madeira-Mamoré -->
+                    <circle cx="102" cy="162" r="4.5" fill="#F8AA14" />
+                    <text x="52" y="153" fill="#F4F3EE" font-family="JetBrains Mono, monospace" font-size="8.5">RO · T. madeiramamore</text>
+                    <!-- Cuiabá / UFMT -->
+                    <circle cx="176" cy="242" r="5" fill="#F8AA14" />
+                    <text x="122" y="234" fill="#F4F3EE" font-family="JetBrains Mono, monospace" font-size="9">CUIABÁ · UFMT</text>
+                    <!-- Botucatu / SP / Butantan -->
+                    <circle cx="282" cy="318" r="5" fill="#F8AA14" />
+                    <text x="242" y="334" fill="#F4F3EE" font-family="JetBrains Mono, monospace" font-size="9">SP · UNESP / BUTANTAN</text>
+                  </g>
+                </svg>
+
+                <!-- Botões de Filtro Rápido de Bioma -->
+                <div class="flex flex-wrap justify-center gap-2 mt-4">
+                  <button onclick="selectBrazilBiome('amazonia')" data-map-btn="amazonia" class="map-biome-btn px-3 py-1.5 rounded-lg bg-amber text-[#090D08] font-mono text-xs font-bold cursor-pointer">Amazônia</button>
+                  <button onclick="selectBrazilBiome('cerrado')" data-map-btn="cerrado" class="map-biome-btn px-3 py-1.5 rounded-lg bg-canopy border adaptive-border text-offwhite font-mono text-xs cursor-pointer">Cerrado</button>
+                  <button onclick="selectBrazilBiome('pantanal')" data-map-btn="pantanal" class="map-biome-btn px-3 py-1.5 rounded-lg bg-canopy border adaptive-border text-offwhite font-mono text-xs cursor-pointer">Pantanal</button>
+                  <button onclick="selectBrazilBiome('mata_atlantica')" data-map-btn="mata_atlantica" class="map-biome-btn px-3 py-1.5 rounded-lg bg-canopy border adaptive-border text-offwhite font-mono text-xs cursor-pointer">Mata Atlântica</button>
+                  <button onclick="selectBrazilBiome('caatinga')" data-map-btn="caatinga" class="map-biome-btn px-3 py-1.5 rounded-lg bg-canopy border adaptive-border text-offwhite font-mono text-xs cursor-pointer">Caatinga</button>
+                </div>
+              </div>
+
+              <!-- Painel Detalhado do Bioma Selecionado -->
+            <div id="biome-detail-panel" class="lg:col-span-6 surface-card rounded-2xl p-7 sm:p-9 space-y-5">
+              <!-- Preenchido dinamicamente por selectBrazilBiome() -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PRÉVIA DOS 5 SERVIÇOS -->
+      <section class="py-24 bg-canopy border-t adaptive-border">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="font-mono text-xs uppercase tracking-[0.22em] text-sage mb-3 flex items-center gap-3">
+            <span class="w-8 h-[2px] bg-amber"></span>
+            <span data-i18n="home_srv_kicker">Serviços</span>
+          </div>
+          <div class="flex flex-wrap items-end justify-between gap-4 mb-10">
+            <h2 class="font-display text-5xl sm:text-6xl tracking-wide text-offwhite" data-i18n="home_srv_title">O QUE FAZEMOS</h2>
+            <a href="#servicos" onclick="navigateTo('servicos', event)" class="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-amber-text hover:underline font-semibold">
+              <span data-i18n="home_srv_all">Ver todos</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </a>
+          </div>
+
+          <div class="grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
+            <div class="surface-card rounded-2xl p-6 flex flex-col justify-between">
+              <div>
+                <div class="font-display text-3xl text-amber-text mb-2">01</div>
+                <h3 class="font-display text-2xl tracking-wide text-offwhite mb-2" data-i18n="prev_1_t">FAUNA</h3>
+                <p class="text-xs sm:text-sm text-mutedtext leading-relaxed" data-i18n="prev_1_d">Inventários, monitoramentos e diagnósticos para EIA/RIMA. Especialistas por grupo taxonômico.</p>
+              </div>
+              <a href="#servicos" onclick="navigateTo('servicos', event)" class="mt-5 inline-flex items-center gap-1.5 font-mono text-xs text-amber-text hover:underline">
+                <span data-i18n="learn_more">Saiba mais</span>
+                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+              </a>
+            </div>
+
+            <div class="surface-card rounded-2xl p-6 flex flex-col justify-between">
+              <div>
+                <div class="font-display text-3xl text-amber-text mb-2">02</div>
+                <h3 class="font-display text-2xl tracking-wide text-offwhite mb-2" data-i18n="prev_2_t">FLORA</h3>
+                <p class="text-xs sm:text-sm text-mutedtext leading-relaxed" data-i18n="prev_2_d">Levantamentos fitossociológicos, diagnósticos de vegetação nativa e monitoramento de plantios.</p>
+              </div>
+              <a href="#servicos" onclick="navigateTo('servicos', event)" class="mt-5 inline-flex items-center gap-1.5 font-mono text-xs text-amber-text hover:underline">
+                <span data-i18n="learn_more">Saiba mais</span>
+                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+              </a>
+            </div>
+
+            <div class="surface-card rounded-2xl p-6 flex flex-col justify-between">
+              <div>
+                <div class="font-display text-3xl text-amber-text mb-2">03</div>
+                <h3 class="font-display text-2xl tracking-wide text-offwhite mb-2" data-i18n="prev_3_t">RECUPERAÇÃO</h3>
+                <p class="text-xs sm:text-sm text-mutedtext leading-relaxed" data-i18n="prev_3_d">Projetos de compensação ambiental, plantio e monitoramento de espécies nativas.</p>
+              </div>
+              <a href="#servicos" onclick="navigateTo('servicos', event)" class="mt-5 inline-flex items-center gap-1.5 font-mono text-xs text-amber-text hover:underline">
+                <span data-i18n="learn_more">Saiba mais</span>
+                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+              </a>
+            </div>
+
+            <div class="surface-card rounded-2xl p-6 flex flex-col justify-between">
+              <div>
+                <div class="font-display text-3xl text-amber-text mb-2">04</div>
+                <h3 class="font-display text-2xl tracking-wide text-offwhite mb-2" data-i18n="prev_4_t">LICENCIAMENTO</h3>
+                <p class="text-xs sm:text-sm text-mutedtext leading-relaxed" data-i18n="prev_4_d">Consultoria completa para empreendimentos que intervêm em vegetação nativa e corpos d'água.</p>
+              </div>
+              <a href="#servicos" onclick="navigateTo('servicos', event)" class="mt-5 inline-flex items-center gap-1.5 font-mono text-xs text-amber-text hover:underline">
+                <span data-i18n="learn_more">Saiba mais</span>
+                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+              </a>
+            </div>
+
+            <div class="surface-card rounded-2xl p-6 flex flex-col justify-between">
+              <div>
+                <div class="font-display text-3xl text-amber-text mb-2">05</div>
+                <h3 class="font-display text-2xl tracking-wide text-offwhite mb-2" data-i18n="prev_5_t">DRONE THERMAL</h3>
+                <p class="text-xs sm:text-sm text-mutedtext leading-relaxed" data-i18n="prev_5_d">Monitoramento e manejo de fauna silvestre com sensor térmico em vegetação densa e áreas de difícil acesso.</p>
+              </div>
+              <a href="#servicos" onclick="navigateTo('servicos', event)" class="mt-5 inline-flex items-center gap-1.5 font-mono text-xs text-amber-text hover:underline">
+                <span data-i18n="learn_more">Saiba mais</span>
+                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FAUNA EM CAMPO (MARQUEE + GALERIA COMPLETA) -->
+      <section class="py-24 bg-[#090D08] text-[#F4F3EE] border-t border-white/10 overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="font-mono text-xs uppercase tracking-[0.22em] text-[#8FA885] mb-3 flex items-center gap-3">
+            <span class="w-8 h-[2px] bg-amber"></span>
+            <span data-i18n="bio_kicker">Biodiversidade</span>
+          </div>
+          <h2 class="font-display text-5xl sm:text-6xl tracking-wide text-[#F4F3EE] mb-3" data-i18n="bio_title">FAUNA EM CAMPO</h2>
+          <p class="text-sm sm:text-base text-[#F4F3EE]/70 max-w-2xl mb-10" data-i18n="bio_desc">
+            Registros reais de trabalho de campo em diferentes biomas do Brasil. Cada espécie é parte da nossa história.
+          </p>
+        </div>
+
+        <!-- Carrossel Contínuo -->
+        <div class="w-full overflow-hidden py-2 mb-12">
+          <div id="fauna-marquee-container" class="fauna-marquee-track gap-4 px-4"></div>
+        </div>
+
+        <!-- Grid Taxonômico -->
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div id="wildlife-gallery-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+        </div>
+      </section>
+
+      <!-- CTA INÍCIO -->
+      <section class="py-16 bg-amber text-[#090D08]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-6">
+          <h2 class="font-display text-4xl sm:text-5xl tracking-wide leading-none" data-i18n="home_cta_strip">PRONTO PARA CONVERSAR?</h2>
+          <a href="#contato" onclick="navigateTo('contato', event)" class="inline-flex items-center gap-2.5 bg-[#090D08] hover:bg-[#1A1D0B] text-[#F4F3EE] font-display tracking-wider text-lg px-7 py-3.5 rounded-xl transition-all shadow-lg">
+            <span data-i18n="home_cta_btn">Entre em Contato</span>
+            <i data-lucide="arrow-right" class="w-5 h-5"></i>
+          </a>
+        </div>
+      </section>
+    </div>
+
+    <!-- ======================================================= -->
+    <!-- PÁGINA 2: SOBRE (#sobre)                                -->
+    <!-- ======================================================= -->
+    <div id="view-sobre" class="page-view">
+      
+      <!-- HERO SOBRE -->
+      <section class="relative min-h-[75vh] lg:min-h-[82vh] flex items-center overflow-hidden bg-[#090D08] border-b adaptive-border">
+        <!-- Foto posicionada à direita com respiro natural -->
+        <div class="absolute inset-y-0 right-0 w-full lg:w-3/5 h-full overflow-hidden z-0 pointer-events-none">
+          <img 
+            src="assets/rafael_hero.webp" 
+            data-fallback-1="https://cayman-eta.vercel.app/assets/rafael_hero.webp"
+            alt="Rafael Benetti — Fundador Cayman" 
+            class="w-full h-full object-cover object-top lg:object-[center_12%]"
+            onerror="handleImageFallback(this, 'Rafael Benetti')"
+          />
+          <!-- Degradê suave para fundir a foto com o fundo escuro à esquerda e embaixo -->
+          <div class="absolute inset-0 bg-gradient-to-t lg:bg-gradient-to-r from-[#090D08] via-[#090D08]/70 lg:via-[#090D08]/50 to-transparent"></div>
+          <div class="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#090D08] to-transparent"></div>
+        </div>
+
+        <!-- Conteúdo textual à esquerda (100% livre do rosto) -->
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full py-16 sm:py-24">
+          <div class="max-w-xl lg:max-w-2xl">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber/15 border border-amber/30 text-amber font-mono text-xs font-semibold uppercase tracking-widest mb-4">
+              <span class="w-2 h-2 rounded-full bg-amber animate-pulse"></span>
+              <span data-i18n="about_hero_tag">Fundador · Biólogo · Zoólogo</span>
+            </div>
+            <h1 class="font-display text-6xl sm:text-7xl lg:text-8xl tracking-wide leading-[0.92] text-[#F4F3EE] mb-6">
+              RAFAEL<br><span class="text-amber">BENETTI</span>
+            </h1>
+            <p class="text-sm sm:text-base text-mutedtext leading-relaxed mb-8 max-w-lg">
+              10 anos de atuação entre ciência de base e grandes operações de campo, conectando rigor acadêmico à eficiência do licenciamento ambiental em todo o Brasil.
+            </p>
+            <div class="flex flex-wrap gap-2.5 sm:gap-3">
+              <span class="font-mono text-xs font-semibold uppercase tracking-wider text-amber border border-amber/40 bg-[#1A1D0B]/85 backdrop-blur-sm px-3.5 py-2 rounded-xl" data-i18n="badge_unesp">UNESP — Biologia</span>
+              <span class="font-mono text-xs font-semibold uppercase tracking-wider text-amber border border-amber/40 bg-[#1A1D0B]/85 backdrop-blur-sm px-3.5 py-2 rounded-xl" data-i18n="badge_ufmt">UFMT — Mestre Zoologia</span>
+              <span class="font-mono text-xs font-semibold uppercase tracking-wider text-amber border border-amber/40 bg-[#1A1D0B]/85 backdrop-blur-sm px-3.5 py-2 rounded-xl" data-i18n="badge_founder">Fundador Cayman 2022</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BIOGRAFIA & HISTÓRIA -->
+      <section class="py-24 bg-void border-t adaptive-border">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="grid lg:grid-cols-12 gap-12 items-start">
+            <div class="lg:col-span-5">
+              <div class="rounded-2xl overflow-hidden border adaptive-border shadow-xl bg-[#1A1D0B]">
+                <img 
+                  src="assets/bio_equipe.webp" 
+                  data-fallback-1="https://cayman-eta.vercel.app/assets/bio_equipe.webp"
+                  alt="Equipe Cayman em campo" 
+                  class="w-full h-auto object-cover"
+                  onerror="handleImageFallback(this, 'Equipe Cayman em campo')"
+                />
+              </div>
+            </div>
+            <div class="lg:col-span-7 space-y-5">
+              <div class="font-mono text-xs uppercase tracking-[0.22em] text-sage flex items-center gap-3">
+                <span class="w-8 h-[2px] bg-amber"></span>
+                <span data-i18n="about_hist_label">História</span>
+              </div>
+              <h2 class="font-display text-4xl sm:text-5xl tracking-wide leading-[1.02] text-offwhite">
+                <span data-i18n="about_pull_1">DISTÂNCIA ZERO ENTRE</span><br>
+                <span data-i18n="about_pull_2">CIÊNCIA E</span> <span class="text-amber" data-i18n="about_pull_3">CAMPO.</span>
+              </h2>
+              <div class="w-16 h-1 bg-amber rounded-full my-4"></div>
+              <p class="text-sm sm:text-base text-mutedtext leading-relaxed" data-i18n="about_p1">
+                Biólogo formado pela Universidade Estadual Paulista (UNESP, Campus Botucatu/SP) e mestre em Zoologia pela Universidade Federal do Mato Grosso (UFMT, Campus Cuiabá/MT), com trajetória construída entre a universidade, incluindo passagem pelo INPA (Instituto Nacional de Pesquisas da Amazônia), e grandes operações de campo, como a Votorantim, Rafael Benetti identificou um espaço que precisava ser preenchido: a distância entre a ciência de base e a sua aplicação prática no licenciamento ambiental.
+              </p>
+              <p class="text-sm sm:text-base text-mutedtext leading-relaxed" data-i18n="about_p2">
+                Em 2022, fundou a Cayman. O nome não é coincidência, afinal, Cayman é o gênero dos jacarés, animais de instinto aguçado, presença silenciosa e leitura precisa do ambiente. Uma metáfora ideal para o seu trabalho.
+              </p>
+              <p class="text-sm sm:text-base text-mutedtext leading-relaxed" data-i18n="about_p3">
+                Já são 10 anos de trabalho em diversas regiões do Brasil, com especialistas nas áreas de atuação. Cada levantamento de campo, cada laudo, cada relatório de monitoramento carrega o peso de uma metodologia testada e de profissionais que entendem profundamente o que estão avaliando.
+              </p>
+              <p class="text-sm sm:text-base text-mutedtext leading-relaxed" data-i18n="about_p4">
+                Para os empreendedores, isso significa mais segurança jurídica, menos revisões e prazos que se cumprem. Para o meio ambiente, significa estudos que de fato informam decisões e não apenas preenchem protocolos.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TRAJETÓRIA ACADÊMICA (4 CARDS DETALHADOS) -->
+      <section class="py-24 bg-canopy border-t adaptive-border">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="font-mono text-xs uppercase tracking-[0.22em] text-sage mb-3 flex items-center gap-3">
+            <span class="w-8 h-[2px] bg-amber"></span>
+            <span data-i18n="acad_label">Trajetória Acadêmica</span>
+          </div>
+          <h2 class="font-display text-5xl sm:text-6xl tracking-wide text-offwhite mb-10" data-i18n="acad_title">
+            FORMAÇÃO E PESQUISA
+          </h2>
+
+          <div class="grid md:grid-cols-2 gap-6">
+            <!-- 1. UNESP -->
+            <div class="surface-card rounded-2xl p-7 sm:p-8">
+              <div class="font-display text-3xl sm:text-4xl text-offwhite tracking-wide">UNESP</div>
+              <div class="font-mono text-xs uppercase tracking-widest text-amber-text mt-1 mb-4">Botucatu · SP</div>
+              <p class="text-sm sm:text-base text-mutedtext leading-relaxed" data-i18n="acad_unesp">
+                Graduação pela UNESP Botucatu-SP — Iniciações científicas no Centro de Estudos de Venenos e Animais Peçonhentos (CEVAP/FMB, UNESP, Botucatu-SP).
+              </p>
+            </div>
+
+            <!-- 2. UFMT -->
+            <div class="surface-card rounded-2xl p-7 sm:p-8">
+              <div class="font-display text-3xl sm:text-4xl text-offwhite tracking-wide">UFMT</div>
+              <div class="font-mono text-xs uppercase tracking-widest text-amber-text mt-1 mb-4">Cuiabá · MT</div>
+              <p class="text-sm sm:text-base text-mutedtext leading-relaxed" data-i18n="acad_ufmt">
+                Mestre em Zoologia pela UFMT Cuiabá-MT — Publicação do Livro "Herpetofauna da Cuesta Paulista: Princípios Cuesta e Fauna Vol.1 e Guia de Campo Vol.2"; Descrição da espécie de lagarto Tropidurus madeiramamore, endêmica de Rondônia.
+              </p>
+            </div>
+
+            <!-- 3. Instituto Butantan -->
+            <div class="surface-card rounded-2xl p-7 sm:p-8">
+              <div class="font-display text-3xl sm:text-4xl text-offwhite tracking-wide">Instituto Butantan</div>
+              <div class="font-mono text-xs uppercase tracking-widest text-amber-text mt-1 mb-4">São Paulo · SP</div>
+              <p class="text-sm sm:text-base text-mutedtext leading-relaxed" data-i18n="acad_butantan">
+                Técnico da Coleção Herpetológica "Alphonse Richard Hoge" do Instituto Butantan — Responsável por organização de expedições de coleta de herpetofauna pelos mais variados biomas brasileiros; Publicações de artigos científicos oriundos de pesquisas próprias e colaborativas.
+              </p>
+            </div>
+
+            <!-- 4. INPA · CEQUA -->
+            <div class="surface-card rounded-2xl p-7 sm:p-8">
+              <div class="font-display text-3xl sm:text-4xl text-offwhite tracking-wide">INPA · CEQUA</div>
+              <div class="font-mono text-xs uppercase tracking-widest text-amber-text mt-1 mb-4">Manaus · AM</div>
+              <p class="text-sm sm:text-base text-mutedtext leading-relaxed" data-i18n="acad_inpa">
+                Atual Colaborador nos projetos de pesquisas de bioacústica de quelônios no Centro de Estudos de Quelônios Amazônicos (CEQUA, INPA - Manaus/AM).
+              </p>
+            </div>
+          </div>
+
+          <!-- PUBLICAÇÕES & ACERVO CIENTÍFICO (COM CITAÇÃO E RESUMO INTERATIVO) -->
+          <div class="mt-16 pt-14 border-t adaptive-border">
+            <div class="font-mono text-xs uppercase tracking-[0.22em] text-sage mb-3 flex items-center gap-3">
+              <span class="w-8 h-[2px] bg-amber"></span>
+              <span data-i18n="pub_kicker">Produção Bibliográfica & Taxonomia</span>
+            </div>
+            <h3 class="font-display text-4xl sm:text-5xl tracking-wide text-offwhite mb-8" data-i18n="pub_title">
+              PUBLICAÇÕES & ACERVO CIENTÍFICO
+            </h3>
+
+            <div class="grid md:grid-cols-2 gap-6">
+              <!-- Pub 1: Livro Cuesta Paulista -->
+              <div class="surface-card rounded-2xl p-6 sm:p-7 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between gap-2 mb-3">
+                    <span class="font-mono text-[11px] uppercase tracking-wider px-2.5 py-1 rounded bg-amber/15 text-amber-text font-semibold">LIVRO · 2 VOLUMES</span>
+                    <span class="font-mono text-xs text-mutedtext">Cuesta Paulista · SP</span>
+                  </div>
+                  <h4 class="font-display text-2xl sm:text-3xl tracking-wide text-offwhite leading-tight mb-2">
+                    Herpetofauna da Cuesta Paulista: Princípios Cuesta e Fauna (Vol. 1) &amp; Guia de Campo (Vol. 2)
+                  </h4>
+                  <p class="text-xs sm:text-sm text-mutedtext leading-relaxed mb-5">
+                    Obra de referência sobre ecologia, história natural e identificação de anfíbios e répteis da região da Cuesta de Botucatu/SP, integrando ciência de base e guia prático de campo.
+                  </p>
+                </div>
+                <div class="flex items-center justify-between pt-4 border-t adaptive-border">
+                  <span class="font-mono text-[11px] text-sage">Autoria · Rafael Benetti</span>
+                  <button onclick="openPublicationModal(0)" class="inline-flex items-center gap-1.5 font-mono text-xs text-amber-text hover:underline font-semibold cursor-pointer">
+                    <span data-i18n="pub_btn">Ver Ficha & Citação</span>
+                    <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Pub 2: Tropidurus madeiramamore -->
+              <div class="surface-card rounded-2xl p-6 sm:p-7 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between gap-2 mb-3">
+                    <span class="font-mono text-[11px] uppercase tracking-wider px-2.5 py-1 rounded bg-amber/15 text-amber-text font-semibold">DESCRIÇÃO TAXONÔMICA</span>
+                    <span class="font-mono text-xs text-mutedtext">Endêmica · Rondônia</span>
+                  </div>
+                  <h4 class="font-display text-2xl sm:text-3xl tracking-wide text-offwhite leading-tight mb-2">
+                    Descrição da Espécie <span class="italic text-amber-text">Tropidurus madeiramamore</span>
+                  </h4>
+                  <p class="text-xs sm:text-sm text-mutedtext leading-relaxed mb-5">
+                    Descrição científica formal de nova espécie de lagarto endêmica da bacia dos rios Madeira-Mamoré em Rondônia, fruto de pesquisas de mestrado em Zoologia na UFMT.
+                  </p>
+                </div>
+                <div class="flex items-center justify-between pt-4 border-t adaptive-border">
+                  <span class="font-mono text-[11px] text-sage">Zoologia · UFMT / Rondônia</span>
+                  <button onclick="openPublicationModal(1)" class="inline-flex items-center gap-1.5 font-mono text-xs text-amber-text hover:underline font-semibold cursor-pointer">
+                    <span data-i18n="pub_btn">Ver Ficha & Citação</span>
+                    <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Pub 3: Instituto Butantan -->
+              <div class="surface-card rounded-2xl p-6 sm:p-7 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between gap-2 mb-3">
+                    <span class="font-mono text-[11px] uppercase tracking-wider px-2.5 py-1 rounded bg-amber/15 text-amber-text font-semibold">COLEÇÃO CIENTÍFICA</span>
+                    <span class="font-mono text-xs text-mutedtext">Instituto Butantan</span>
+                  </div>
+                  <h4 class="font-display text-2xl sm:text-3xl tracking-wide text-offwhite leading-tight mb-2">
+                    Coleção Herpetológica "Alphonse Richard Hoge" &amp; Expedições Nacionais
+                  </h4>
+                  <p class="text-xs sm:text-sm text-mutedtext leading-relaxed mb-5">
+                    Curadoria técnica, tombamento de espécimes-testemunho, organização de expedições de coleta pelos biomas brasileiros e publicação de artigos científicos colaborativos.
+                  </p>
+                </div>
+                <div class="flex items-center justify-between pt-4 border-t adaptive-border">
+                  <span class="font-mono text-[11px] text-sage">Herpetologia · São Paulo/SP</span>
+                  <button onclick="openPublicationModal(2)" class="inline-flex items-center gap-1.5 font-mono text-xs text-amber-text hover:underline font-semibold cursor-pointer">
+                    <span data-i18n="pub_btn">Ver Ficha & Citação</span>
+                    <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Pub 4: INPA / CEQUA Bioacústica -->
+              <div class="surface-card rounded-2xl p-6 sm:p-7 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between gap-2 mb-3">
+                    <span class="font-mono text-[11px] uppercase tracking-wider px-2.5 py-1 rounded bg-amber/15 text-amber-text font-semibold">PESQUISA ATIVA · BIOACÚSTICA</span>
+                    <span class="font-mono text-xs text-mutedtext">INPA · Manaus/AM</span>
+                  </div>
+                  <h4 class="font-display text-2xl sm:text-3xl tracking-wide text-offwhite leading-tight mb-2">
+                    Bioacústica de Quelônios Amazônicos (CEQUA / INPA)
+                  </h4>
+                  <p class="text-xs sm:text-sm text-mutedtext leading-relaxed mb-5">
+                    Colaboração em pesquisas de monitoramento acústico passivo (hidrofones e espectrogramas) para estudo comportamental e conservação de quelônios na Amazônia.
+                  </p>
+                </div>
+                <div class="flex items-center justify-between pt-4 border-t adaptive-border">
+                  <span class="font-mono text-[11px] text-sage">CEQUA · INPA Manaus/AM</span>
+                  <button onclick="openPublicationModal(3)" class="inline-flex items-center gap-1.5 font-mono text-xs text-amber-text hover:underline font-semibold cursor-pointer">
+                    <span data-i18n="pub_btn">Ver Ficha & Citação</span>
+                    <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VALORES -->
+      <section class="py-24 bg-[#090D08] text-[#F4F3EE] border-t border-white/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="font-mono text-xs uppercase tracking-[0.22em] text-[#8FA885] mb-3 flex items-center gap-3">
+            <span class="w-8 h-[2px] bg-amber"></span>
+            <span data-i18n="val_label">Nossos Valores</span>
+          </div>
+          <h2 class="font-display text-5xl sm:text-6xl tracking-wide text-[#F4F3EE] mb-10" data-i18n="val_title">O QUE NOS GUIA</h2>
+          <div class="grid md:grid-cols-3 gap-6">
+            <div class="rounded-2xl bg-[#1A1D0B] border border-white/10 p-8">
+              <div class="font-display text-5xl text-amber mb-3">01</div>
+              <h3 class="font-display text-2xl tracking-wide text-[#F4F3EE] mb-3" data-i18n="val_1_t">RIGOR CIENTÍFICO</h3>
+              <p class="text-sm text-[#F4F3EE]/70 leading-relaxed" data-i18n="val_1_d">
+                Cada levantamento, laudo e relatório carrega o peso de uma metodologia testada e de profissionais que entendem profundamente o que estão avaliando.
+              </p>
+            </div>
+            <div class="rounded-2xl bg-[#1A1D0B] border border-white/10 p-8">
+              <div class="font-display text-5xl text-amber mb-3">02</div>
+              <h3 class="font-display text-2xl tracking-wide text-[#F4F3EE] mb-3" data-i18n="val_2_t">DECISÃO INFORMADA</h3>
+              <p class="text-sm text-[#F4F3EE]/70 leading-relaxed" data-i18n="val_2_d">
+                Não apenas preenchemos protocolos. Produzimos estudos que de fato informam decisões e geram valor real para o empreendimento e para o meio ambiente.
+              </p>
+            </div>
+            <div class="rounded-2xl bg-[#1A1D0B] border border-white/10 p-8">
+              <div class="font-display text-5xl text-amber mb-3">03</div>
+              <h3 class="font-display text-2xl tracking-wide text-[#F4F3EE] mb-3" data-i18n="val_3_t">PRESENÇA NO CAMPO</h3>
+              <p class="text-sm text-[#F4F3EE]/70 leading-relaxed" data-i18n="val_3_d">
+                Mais segurança jurídica, menos revisões e prazos que se cumprem. Nossa presença de campo é o que garante a qualidade final de cada entrega.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CTA SOBRE -->
+      <section class="py-16 bg-amber text-[#090D08]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-6">
+          <h2 class="font-display text-4xl sm:text-5xl tracking-wide leading-none" data-i18n="about_cta_strip">VAMOS TRABALHAR JUNTOS?</h2>
+          <a href="#contato" onclick="navigateTo('contato', event)" class="inline-flex items-center gap-2.5 bg-[#090D08] hover:bg-[#1A1D0B] text-[#F4F3EE] font-display tracking-wider text-lg px-7 py-3.5 rounded-xl transition-all shadow-lg">
+            <span data-i18n="about_cta_btn">Fale com a Cayman</span>
+            <i data-lucide="arrow-right" class="w-5 h-5"></i>
+          </a>
+        </div>
+      </section>
+    </div>
+
+    <!-- ======================================================= -->
+    <!-- PÁGINA 3: SERVIÇOS (#servicos)                          -->
+    <!-- ======================================================= -->
+    <div id="view-servicos" class="page-view">
+
+      <!-- HERO SERVIÇOS -->
+      <section class="relative min-h-[62vh] flex items-end overflow-hidden bg-[#090D08]">
+        <img 
+          src="assets/service_hero.webp" 
+          data-fallback-1="https://cayman-eta.vercel.app/assets/service_hero.webp"
+          alt="Estudos ambientais Cayman" 
+          class="absolute inset-0 w-full h-full object-cover z-0"
+          onerror="handleImageFallback(this, 'Serviços Cayman')"
+        />
+        <div class="absolute inset-0 z-[1] photo-hero-vignette pointer-events-none"></div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full py-16 sm:py-20">
+          <p class="font-mono text-xs font-semibold uppercase tracking-[0.22em] text-[#8FA885] mb-3 hero-text-shadow" data-i18n="srv_hero_eyebrow">
+            05 Especialidades
+          </p>
+          <h1 class="font-display text-6xl sm:text-8xl tracking-wide leading-[0.9] text-[#F4F3EE] mb-4 hero-text-shadow">
+            <span data-i18n="srv_hero_1">O QUE</span><br>
+            <span class="text-amber" data-i18n="srv_hero_2">FAZEMOS.</span>
+          </h1>
+          <p class="text-sm sm:text-lg text-[#F4F3EE]/90 max-w-2xl hero-text-shadow" data-i18n="srv_hero_p">
+            Metodologia testada, especialistas em cada área e profissionais que entendem profundamente o que estão avaliando.
+          </p>
+        </div>
+      </section>
+
+      <!-- 01 FAUNA -->
+      <section class="bg-void border-t adaptive-border">
+        <div class="grid lg:grid-cols-12 items-stretch">
+          <div class="lg:col-span-5 relative min-h-[340px] sm:min-h-[440px] flex flex-col justify-end p-8 sm:p-12 bg-[#1A1D0B]">
+            <img src="assets/fauna_galo_hd.webp" data-fallback-1="https://cayman-eta.vercel.app/assets/fauna_galo_hd.webp" alt="Estudos de Fauna" style="object-position: center 30%;" class="absolute inset-0 w-full h-full object-cover" onerror="handleImageFallback(this, '01 · Fauna')" />
+            <div class="absolute inset-0 bg-gradient-to-t from-[#090D08]/95 via-[#090D08]/45 to-transparent"></div>
+            <div class="relative z-10">
+              <div class="font-display text-5xl text-amber leading-none mb-2">01</div>
+              <div class="font-mono text-xs uppercase tracking-widest text-[#8FA885] mb-1">Estudos de Fauna</div>
+              <h2 class="font-display text-4xl sm:text-5xl tracking-wide text-[#F4F3EE] leading-none">INVENTÁRIOS E<br>MONITORAMENTO</h2>
+            </div>
+          </div>
+          <div class="lg:col-span-7 p-8 sm:p-14 lg:p-16 flex flex-col justify-center space-y-5">
+            <p class="text-sm sm:text-base text-mutedtext leading-relaxed">
+              Desenvolvemos inventários completos, monitoramentos contínuos e diagnósticos de fauna para composição de Estudos de Impacto Ambiental (EIA) e Relatórios de Impacto Ambiental (RIMA), além de outras abordagens complementares.
+            </p>
+            <p class="text-sm sm:text-base text-mutedtext leading-relaxed">
+              Cada levantamento é conduzido por especialistas no grupo taxonômico avaliado (herpetofauna, mastofauna, avifauna, entomofauna), garantindo profundidade técnica e rigor metodológico em cada relatório.
+            </p>
+            <ul class="space-y-2.5 pt-2 text-sm text-offwhite">
+              <li class="flex items-start gap-3"><span class="w-1.5 h-1.5 rounded-full bg-amber mt-2 shrink-0"></span><span>Inventários de herpetofauna, mastofauna e avifauna</span></li>
+              <li class="flex items-start gap-3"><span class="w-1.5 h-1.5 rounded-full bg-amber mt-2 shrink-0"></span><span>Monitoramentos de fauna em áreas de influência de empreendimentos</span></li>
+              <li class="flex items-start gap-3"><span class="w-1.5 h-1.5 rounded-full bg-amber mt-2 shrink-0"></span><span>Diagnósticos para EIA e RIMA</span></li>
+              <li class="flex items-start gap-3"><span class="w-1.5 h-1.5 rounded-full bg-amber mt-2 shrink-0"></span><span>Relatórios de monitoramento pós-supressão</span></li>
+              <li class="flex items-start gap-3"><span class="w-1.5 h-1.5 rounded-full bg-amber mt-2 shrink-0"></span><span>Laudos para processos de licenciamento</span></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 02 FLORA -->
+      <section class="bg-canopy border-t adaptive-border">
+        <div class="grid lg:grid-cols-12 items-stretch">
+          <div class="lg:col-span-5 lg:order-2 relative min-h-[340px] sm:min-h-[440px] flex flex-col justify-end p-8 sm:p-12 bg-[#1A1D0B]">
+            <img src="assets/service_flora.webp" data-fallback-1="https://cayman-eta.vercel.app/assets/service_flora.webp" alt="Estudos de Flora" class="absolute inset-0 w-full h-full object-cover" onerror="handleImageFallback(this, '02 · Flora')" />
+            <div class="absolute inset-0 bg-gradient-to-t from-[#090D08]/95 via-[#090D08]/45 to-transparent"></div>
+            <div class="relative z-10">
+              <div class="font-display text-5xl text-amber leading-none mb-2">02</div>
+              <div class="font-mono text-xs uppercase tracking-widest text-[#8FA885] mb-1">Estudos de Flora</div>
+              <h2 class="font-display text-4xl sm:text-5xl tracking-wide text-[#F4F3EE] leading-none">VEGETAÇÃO E<br>FITOSSOCIOLOGIA</h2>
+            </div>
+          </div>
+          <div class="lg:col-span-7 lg:order-1 p-8 sm:p-14 lg:p-16 flex flex-col justify-center space-y-5">
+            <p class="text-sm sm:text-base text-mutedtext leading-relaxed">
+              Realizamos levantamentos fitossociológicos, estudos de parcelas, diagnósticos de vegetação nativa e monitoramento de plantios em conformidade com as exigências do licenciamento ambiental e condicionantes de licença.
+            </p>
+            <p class="text-sm sm:text-base text-mutedtext leading-relaxed">
+              Nossa metodologia integra análise estrutural da vegetação, inventário florístico e mapeamento de uso do solo, fornecendo subsídios técnicos precisos para tomada de decisão ambiental.
+            </p>
+            <ul class="space-y-2.5 pt-2 text-sm text-offwhite">
+              <li class="flex items-start gap-3"><span class="w-1.5 h-1.5 rounded-full bg-amber mt-2 shrink-0"></span><span>Levantamentos fitossociológicos e florísticos</span></li>
+              <li class="flex items-start gap-3"><span class="w-1.5 h-1.5 rounded-full bg-amber mt-2 shrink-0"></span><span>Estudos de parcelas permanentes</span></li>
+              <li class="flex items-start gap-3"><span class="w-1.5 h-1.5 rounded-full bg-amber mt-2 shrink-0"></span><span>Diagnósticos de vegetação nativa para supressão</span></li>
+              <li class="flex items-start gap-3"><span class="w-1.5 h-1.5 rounded-full bg-amber mt-2 shrink-0"></span><span>Monitoramento de plantios e enriquecimento</span></li>
+              <li class="flex items-start gap-3"><span class="w-1.5 h-1.5 rounded-full bg-amber mt-2 shrink-0"></span><span>Identificação e coleta de material botânico</span></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 03 RECUPERAÇÃO -->
+      <section class="bg-void border-t adaptive-border">
+        <div class="grid lg:grid-cols-12 items-stretch">
+          <div class="lg:col-span-5 relative min-h-[340px] sm:min-h-[440px] flex flex-col justify-end p-8 sm:p-12 bg-[#1A1D0B]">
+            <img src="assets/service_recovery.webp" data-fallback-1="https://cayman-eta.vercel.app/assets/service_recovery.webp" alt="Recuperação Ambiental" class="absolute inset-0 w-full h-full object-cover" onerror="handleImageFallback(this, '03 · Recuperação')" />
+            <div class="absolute inset-0 bg-gradient-to-t from-[#090D08]/95 via-[#090D08]/45 to-transparent"></div>
+            <div class="relative z-10">
+              <div class="font-display text-5xl text-amber leading-none mb-2">03</div>
+              <div class="font-mono text-xs uppercase tracking-widest text-[#8FA885] mb-1">Recuperação Ambiental</div>
+              <h2 class="font-display text-4xl sm:text-5xl tracking-wide text-[#F4F3EE] leading-none">COMPENSAÇÃO E<br>RESTAURAÇÃO</h2>
+            </div>
+          </div>
+          <div class="lg:col-span-7 p-8 sm:p-14 lg:p-16 flex flex-col justify-center space-y-5">
+            <p class="text-sm sm:text-base text-mutedtext leading-relaxed">
+              Elaboramos e executamos projetos de recuperação de áreas degradadas (PRADs), compensação ambiental, plantio e monitoramento de espécies nativas em atendimento a termos de compromisso e condicionantes de licença.
+            </p>
+            <p class="text-sm sm:text-base text-mutedtext leading-relaxed">
+              Trabalhamos com espécies nativas de cada bioma, selecionando as mais adequadas para cada tipologia de vegetação e condição edáfica, com base em referências científicas atualizadas.
+            </p>
+            <ul class="space-y-2.5 pt-2 text-sm text-offwhite">
+              <li class="flex items-start gap-3"><span class="w-1.5 h-1.5 rounded-full bg-amber mt-2 shrink-0"></span><span>Elaboração de PRADs</span></li>
+              <li class="flex items-start gap-3"><span class="w-1.5 h-1.5 rounded-full bg-amber mt-2 shrink-0"></span><span>Projetos de compensação ambiental</span></li>
+              <li class="flex items-start gap-3"><span class="w-1.5 h-1.5 rounded-full bg-amber mt-2 shrink-0"></span><span>Plantio e revegetação com espécies nativas</span></li>
+              <li class="flex items-start gap-3"><span class="w-1.5 h-1.5 rounded-full bg-amber mt-2 shrink-0"></span><span>Monitoramento de sobrevivência e crescimento</span></li>
+              <li class="flex items-start gap-3"><span class="w-1.5 h-1.5 rounded-full bg-amber mt-2 shrink-0"></span><span>Atendimento a condicionantes de licença ambiental</span></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 04 LICENCIAMENTO -->
+      <section class="bg-canopy border-t adaptive-border">
+        <div class="grid lg:grid-cols-12 items-stretch">
+          <div class="lg:col-span-5 lg:order-2 relative min-h-[340px] sm:min-h-[440px] flex flex-col justify-end p-8 sm:p-12 bg-[#1A1D0B]">
+            <img src="assets/service_licensing.webp" data-fallback-1="https://cayman-eta.vercel.app/assets/service_licensing.webp" alt="Licenciamento Ambiental" class="absolute inset-0 w-full h-full object-cover" onerror="handleImageFallback(this, '04 · Licenciamento')" />
+            <div class="absolute inset-0 bg-gradient-to-t from-[#090D08]/95 via-[#090D08]/45 to-transparent"></div>
+            <div class="relative z-10">
+              <div class="font-display text-5xl text-amber leading-none mb-2">04</div>
+              <div class="font-mono text-xs uppercase tracking-widest text-[#8FA885] mb-1">Licenciamento Ambiental</div>
+              <h2 class="font-display text-4xl sm:text-5xl tracking-wide text-[#F4F3EE] leading-none">CONSULTORIA<br>COMPLETA</h2>
+            </div>
+          </div>
+          <div class="lg:col-span-7 lg:order-1 p-8 sm:p-14 lg:p-16 flex flex-col justify-center space-y-5">
+            <p class="text-sm sm:text-base text-mutedtext leading-relaxed">
+              Prestamos consultoria completa para empreendimentos que intervêm em vegetação nativa, corpos d'água e áreas de preservação permanente. Atuamos em todas as etapas do processo de licenciamento, desde o diagnóstico inicial até a obtenção das licenças.
+            </p>
+            <p class="text-sm sm:text-base text-mutedtext leading-relaxed">
+              Nossa expertise garante mais segurança jurídica, menos revisões nos processos e prazos que se cumprem, porque entregamos estudos tecnicamente sólidos desde a primeira versão.
+            </p>
+            <ul class="space-y-2.5 pt-2 text-sm text-offwhite">
+              <li class="flex items-start gap-3"><span class="w-1.5 h-1.5 rounded-full bg-amber mt-2 shrink-0"></span><span>Consultoria para empreendimentos de mineração, energia e infraestrutura</span></li>
+              <li class="flex items-start gap-3"><span class="w-1.5 h-1.5 rounded-full bg-amber mt-2 shrink-0"></span><span>Elaboração de EIA/RIMA</span></li>
+              <li class="flex items-start gap-3"><span class="w-1.5 h-1.5 rounded-full bg-amber mt-2 shrink-0"></span><span>Acompanhamento perante órgãos ambientais</span></li>
+              <li class="flex items-start gap-3"><span class="w-1.5 h-1.5 rounded-full bg-amber mt-2 shrink-0"></span><span>Atendimento de condicionantes e renovações</span></li>
+              <li class="flex items-start gap-3"><span class="w-1.5 h-1.5 rounded-full bg-amber mt-2 shrink-0"></span><span>Intervenção em APPs e corpos d'água</span></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 05 DRONE THERMAL -->
+      <section class="bg-void border-t adaptive-border">
+        <div class="grid lg:grid-cols-12 items-stretch">
+          <div class="lg:col-span-5 relative min-h-[340px] sm:min-h-[440px] flex flex-col justify-end p-8 sm:p-12 bg-[#1A1D0B]">
+            <img src="assets/service_drone.webp" data-fallback-1="https://cayman-eta.vercel.app/assets/service_drone.webp" alt="Drone Thermal" class="absolute inset-0 w-full h-full object-cover" onerror="handleImageFallback(this, '05 · Drone Thermal')" />
+            <div class="absolute inset-0 bg-gradient-to-t from-[#090D08]/95 via-[#090D08]/45 to-transparent"></div>
+            <div class="relative z-10">
+              <div class="font-display text-5xl text-amber leading-none mb-2">05</div>
+              <div class="font-mono text-xs uppercase tracking-widest text-[#8FA885] mb-1">Tecnologia em Campo</div>
+              <h2 class="font-display text-4xl sm:text-5xl tracking-wide text-[#F4F3EE] leading-none">DRONE<br>THERMAL</h2>
+            </div>
+          </div>
+          <div class="lg:col-span-7 p-8 sm:p-14 lg:p-16 flex flex-col justify-center space-y-5">
+            <p class="text-sm sm:text-base text-mutedtext leading-relaxed">
+              O drone com sensor thermal amplia o alcance em atividades de monitoramento, manejo e acompanhamento da fauna silvestre mesmo em vegetação densa, em ambientes noturnos e em áreas de difícil acesso, onde a observação direta é limitada ou inviável.
+            </p>
+            <p class="text-sm sm:text-base text-mutedtext leading-relaxed">
+              O resultado é uma leitura de campo mais precisa, com menos interferência sobre os animais monitorados e decisões técnicas tomadas com dados reais.
+            </p>
+            <ul class="space-y-2.5 pt-2 text-sm text-offwhite">
+              <li class="flex items-start gap-3"><span class="w-1.5 h-1.5 rounded-full bg-amber mt-2 shrink-0"></span><span>Monitoramento noturno de fauna silvestre</span></li>
+              <li class="flex items-start gap-3"><span class="w-1.5 h-1.5 rounded-full bg-amber mt-2 shrink-0"></span><span>Manejo e acompanhamento em vegetação densa</span></li>
+              <li class="flex items-start gap-3"><span class="w-1.5 h-1.5 rounded-full bg-amber mt-2 shrink-0"></span><span>Levantamento termográfico em áreas de difícil acesso</span></li>
+              <li class="flex items-start gap-3"><span class="w-1.5 h-1.5 rounded-full bg-amber mt-2 shrink-0"></span><span>Minimização do estresse e interferência na fauna</span></li>
+              <li class="flex items-start gap-3"><span class="w-1.5 h-1.5 rounded-full bg-amber mt-2 shrink-0"></span><span>Dados em tempo real para tomada de decisão técnica</span></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- SIMULAÇÃO INTERATIVA 3D (DRONE FLIR + ÁRVORES PROCEDURAIS POR BIOMA) -->
+      <section class="py-20 bg-canopy border-t adaptive-border">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+            <div>
+              <span class="font-mono text-xs text-amber-text uppercase tracking-widest">// SIMULAÇÃO INTERATIVA 3D · TOPOGRAFIA, VEGETAÇÃO &amp; SENSOR FLIR</span>
+              <h2 class="font-display text-4xl sm:text-5xl tracking-wide text-offwhite mt-1">VARREDURA TÉRMICA DE BIOMAS EM 3D</h2>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="switch3DBiome('amazonia')" data-b3d="amazonia" class="biome-3d-btn px-3 py-1.5 rounded-lg bg-amber text-[#090D08] font-mono text-xs font-bold cursor-pointer">Amazônia</button>
+              <button onclick="switch3DBiome('cerrado')" data-b3d="cerrado" class="biome-3d-btn px-3 py-1.5 rounded-lg bg-elevated border adaptive-border text-offwhite font-mono text-xs cursor-pointer">Cerrado</button>
+              <button onclick="switch3DBiome('pantanal')" data-b3d="pantanal" class="biome-3d-btn px-3 py-1.5 rounded-lg bg-elevated border adaptive-border text-offwhite font-mono text-xs cursor-pointer">Pantanal</button>
+              <button onclick="switch3DBiome('mata_atlantica')" data-b3d="mata_atlantica" class="biome-3d-btn px-3 py-1.5 rounded-lg bg-elevated border adaptive-border text-offwhite font-mono text-xs cursor-pointer">Mata Atlântica</button>
+            </div>
+          </div>
+
+          <div class="relative rounded-2xl overflow-hidden border adaptive-border bg-[#090D08] h-[440px] sm:h-[520px] shadow-2xl">
+            <canvas id="webgl-viewport"></canvas>
+
+            <!-- HUD Superior -->
+            <div class="absolute top-4 left-4 right-4 flex flex-wrap justify-between items-start gap-2 pointer-events-none font-mono text-xs">
+              <div class="bg-[#090D08]/85 border border-white/15 px-3.5 py-2 rounded-xl text-[#F4F3EE]">
+                <div class="text-amber font-bold" id="hud-biome-name">Amazônia Meridional (RO/AM)</div>
+                <div class="text-[#8FA885] text-[11px]" id="hud-telemetry-coords">LAT -10.82° · LON -65.34° · ALT 120m</div>
+                <div class="text-[#F4F3EE]/70 text-[10px] mt-0.5" id="hud-flora-info">Dossel Denso · Castanheiras &amp; Angelins</div>
+              </div>
+              <div class="flex flex-wrap gap-2 pointer-events-auto">
+                <button onclick="toggleDroneFPV()" id="fpv-toggle-btn" class="px-3 py-2 rounded-xl bg-[#090D08]/85 border border-white/25 text-[#F4F3EE] hover:border-amber font-semibold cursor-pointer">
+                  CÂMERA: ORBITAL
+                </button>
+                <button onclick="toggleThermalFLIR()" class="px-3 py-2 rounded-xl bg-[#090D08]/85 border border-amber/60 text-amber font-semibold cursor-pointer">
+                  <span id="flir-status-text">VISÃO FLIR: ATIVA</span>
+                </button>
+                <button onclick="reset3DCamera()" class="px-3 py-2 rounded-xl bg-[#090D08]/85 border border-white/20 text-[#F4F3EE] hover:border-amber cursor-pointer">
+                  Resetar 3D
+                </button>
+              </div>
+            </div>
+
+            <!-- HUD Inferior -->
+            <div class="absolute bottom-4 left-4 right-4 flex flex-wrap justify-between items-center gap-2 pointer-events-none font-mono text-[11px] text-[#F4F3EE]/80">
+              <span class="bg-[#090D08]/80 border border-white/15 px-3 py-1.5 rounded-lg">Arraste para rotacionar em 360° · Gimbal FLIR estabilizado rastreando alvos térmicos</span>
+              <span class="bg-[#090D08]/80 border border-amber/40 text-amber px-3 py-1.5 rounded-lg">ALVOS: Tapirus terrestris · Anodorhynchus · Bothrops</span>
+            </div>
+          </div>
+
+          <!-- ======================================================= -->
+          <!-- PAINEL DE RELATÓRIO TÉCNICO DINÂMICO · DRONE THERMAL FLIR -->
+          <!-- ======================================================= -->
+          <div id="flir-telemetry-report" class="mt-8 surface-card rounded-2xl p-6 sm:p-9 border adaptive-border shadow-2xl space-y-7">
+            <!-- Cabeçalho do Laudo & Ações Rápidas -->
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5 border-b adaptive-border pb-6">
+              <div>
+                <div class="flex flex-wrap items-center gap-2.5 mb-2">
+                  <span class="inline-flex items-center gap-1.5 font-mono text-xs font-bold px-3 py-1 rounded-full bg-amber/15 text-amber-text border border-amber/35">
+                    <span class="w-2 h-2 rounded-full bg-amber animate-pulse"></span>
+                    RELATÓRIO TÉCNICO · TELEMETRIA FLIR
+                  </span>
+                  <span id="flir-report-protocol" class="font-mono text-xs font-semibold px-2.5 py-1 rounded-lg bg-canopy border adaptive-border text-sage">
+                    CAY-FLIR-AMZ-2026
+                  </span>
+                </div>
+                <h3 id="flir-report-title" class="font-display text-3xl sm:text-4xl tracking-wide text-offwhite">
+                  LAUDO RADIOMÉTRICO · AMAZÔNIA MERIDIONAL
+                </h3>
+                <p id="flir-report-subtitle" class="font-mono text-xs text-mutedtext mt-1">
+                  Varredura termográfica de copa e sub-bosque para detecção não invasiva de fauna silvestre.
+                </p>
+              </div>
+
+              <!-- Botões de Ação -->
+              <div class="flex flex-wrap items-center gap-3">
+                <button onclick="simulateNewDroneScan()" id="btn-simulate-scan" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber hover:bg-amber-400 text-[#090D08] font-mono text-xs font-bold transition-all shadow cursor-pointer">
+                  <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                  <span>Simular Nova Varredura</span>
+                </button>
+                <button onclick="copyDroneReport()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-elevated hover:bg-canopy border adaptive-border text-offwhite hover:text-amber-text font-mono text-xs font-semibold transition-all cursor-pointer">
+                  <i data-lucide="copy" class="w-4 h-4 text-amber"></i>
+                  <span>Copiar Laudo</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Barra de Progresso de Varredura Radiométrica (Animada sob demanda) -->
+            <div id="scan-progress-container" class="hidden space-y-2 py-1">
+              <div class="flex justify-between font-mono text-xs">
+                <span class="text-amber-text flex items-center gap-2">
+                  <i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin text-amber"></i>
+                  Processando ortomosaico térmico FLIR &amp; calibração radiométrica...
+                </span>
+                <span id="scan-progress-pct" class="font-bold text-amber-text">0%</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-canopy overflow-hidden border adaptive-border">
+                <div id="scan-progress-bar" class="h-full bg-gradient-to-r from-amber to-amber-400 transition-all duration-150 w-0"></div>
+              </div>
+            </div>
+
+            <!-- 4 Cards de Métricas (KPIs de Terreno & Sensor) -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              <!-- KPI 1 -->
+              <div class="bg-canopy/65 rounded-xl p-4 border adaptive-border">
+                <div class="font-mono text-[11px] uppercase tracking-wider text-mutedtext flex items-center gap-1.5 mb-1.5">
+                  <i data-lucide="map" class="w-3.5 h-3.5 text-amber"></i>
+                  Área / Transecto
+                </div>
+                <div class="font-display text-2xl sm:text-3xl text-offwhite tracking-wide" id="kpi-area">48.5 ha</div>
+                <div class="font-mono text-[10px] text-sage mt-1" id="kpi-gsd">GSD 2.8 cm/px · Sobrep. 80/75%</div>
+              </div>
+
+              <!-- KPI 2 -->
+              <div class="bg-canopy/65 rounded-xl p-4 border adaptive-border">
+                <div class="font-mono text-[11px] uppercase tracking-wider text-mutedtext flex items-center gap-1.5 mb-1.5">
+                  <i data-lucide="trees" class="w-3.5 h-3.5 text-amber"></i>
+                  Dossel &amp; Terreno
+                </div>
+                <div class="font-display text-2xl sm:text-3xl text-offwhite tracking-wide" id="kpi-canopy">86% Cobertura</div>
+                <div class="font-mono text-[10px] text-sage mt-1" id="kpi-slope">Declividade Média: 11.2°</div>
+              </div>
+
+              <!-- KPI 3 -->
+              <div class="bg-canopy/65 rounded-xl p-4 border adaptive-border">
+                <div class="font-mono text-[11px] uppercase tracking-wider text-mutedtext flex items-center gap-1.5 mb-1.5">
+                  <i data-lucide="thermometer" class="w-3.5 h-3.5 text-amber"></i>
+                  Gradiente Térmico (ΔT)
+                </div>
+                <div class="font-display text-2xl sm:text-3xl text-amber-text tracking-wide" id="kpi-thermal-dt">+12.8 °C</div>
+                <div class="font-mono text-[10px] text-sage mt-1" id="kpi-bg-temp">Temp. Fundo: 23.4°C (FLIR LWIR)</div>
+              </div>
+
+              <!-- KPI 4 -->
+              <div class="bg-canopy/65 rounded-xl p-4 border adaptive-border">
+                <div class="font-mono text-[11px] uppercase tracking-wider text-mutedtext flex items-center gap-1.5 mb-1.5">
+                  <i data-lucide="activity" class="w-3.5 h-3.5 text-amber"></i>
+                  Registros Faunísticos
+                </div>
+                <div class="font-display text-2xl sm:text-3xl text-offwhite tracking-wide" id="kpi-targets">03 Indivíduos</div>
+                <div class="font-mono text-[10px] text-sage mt-1" id="kpi-confidence">Taxa de Certeza: 96.4%</div>
+              </div>
+            </div>
+
+            <!-- Tabela de Assinaturas Térmicas Validadas + Parecer Técnico -->
+            <div class="grid lg:grid-cols-12 gap-6 items-start">
+              <!-- Tabela Responsiva de Alvos -->
+              <div class="lg:col-span-8 bg-canopy/40 rounded-xl border adaptive-border overflow-hidden">
+                <div class="px-5 py-3.5 bg-canopy border-b adaptive-border flex items-center justify-between">
+                  <span class="font-mono text-xs uppercase tracking-wider text-offwhite font-bold flex items-center gap-2">
+                    <i data-lucide="crosshair" class="w-4 h-4 text-amber"></i>
+                    Assinaturas Endotérmicas Detectadas &amp; Validadas
+                  </span>
+                  <span id="flir-targets-count" class="font-mono text-[11px] text-amber-text">3 registros confirmados</span>
+                </div>
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left font-mono text-xs">
+                    <thead class="bg-[#090D08]/40 border-b adaptive-border text-mutedtext uppercase text-[10px]">
+                      <tr>
+                        <th class="py-2.5 px-4">ID</th>
+                        <th class="py-2.5 px-4">Espécie / Táxon</th>
+                        <th class="py-2.5 px-4">Grupo</th>
+                        <th class="py-2.5 px-4">Assinatura</th>
+                        <th class="py-2.5 px-4">Conduta / Manejo</th>
+                      </tr>
+                    </thead>
+                    <tbody id="flir-targets-tbody" class="divide-y adaptive-border text-offwhite">
+                      <!-- Preenchido dinamicamente por updateDroneTelemetryReport -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Card Lateral de Parecer Técnico & Terreno -->
+              <div class="lg:col-span-4 bg-canopy/65 rounded-xl p-5 border adaptive-border space-y-4">
+                <div class="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-amber-text font-bold">
+                  <i data-lucide="file-check-2" class="w-4 h-4"></i>
+                  Parecer Técnico &amp; Terreno
+                </div>
+                <p id="flir-tech-opinion" class="text-xs sm:text-sm text-mutedtext leading-relaxed">
+                  Varredura executada em dossel fechado com penetração infravermelha de ondas longas (LWIR 8-14μm).
+                </p>
+                <div class="border-t adaptive-border pt-3 space-y-2 text-xs font-mono">
+                  <div class="flex justify-between text-mutedtext">
+                    <span>Janela de Voo:</span>
+                    <span id="flir-flight-window" class="text-offwhite">04h30 - 06h15 (Crepuscular)</span>
+                  </div>
+                  <div class="flex justify-between text-mutedtext">
+                    <span>Interferência Sonora:</span>
+                    <span class="text-sage">Nula (&lt; 48 dB a 120m)</span>
+                  </div>
+                  <div class="flex justify-between text-mutedtext">
+                    <span>Sensor Utilizado:</span>
+                    <span class="text-offwhite">FLIR Vue Pro R 640 13mm</span>
+                  </div>
+                  <div class="flex justify-between text-mutedtext">
+                    <span>Responsável Técnico:</span>
+                    <span class="text-amber-text font-semibold">Rafael Benetti (CRBio/UFMT)</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CTA SERVIÇOS -->
+      <section class="py-16 bg-amber text-[#090D08]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-6">
+          <h2 class="font-display text-4xl sm:text-5xl tracking-wide leading-none" data-i18n="srv_cta_strip">PRECISA DE UM DIAGNÓSTICO?</h2>
+          <a href="#contato" onclick="navigateTo('contato', event)" class="inline-flex items-center gap-2.5 bg-[#090D08] hover:bg-[#1A1D0B] text-[#F4F3EE] font-display tracking-wider text-lg px-7 py-3.5 rounded-xl transition-all shadow-lg">
+            <span data-i18n="srv_cta_btn">Solicite um Orçamento</span>
+            <i data-lucide="arrow-right" class="w-5 h-5"></i>
+          </a>
+        </div>
+      </section>
+    </div>
+
+    <!-- ======================================================= -->
+    <!-- PÁGINA 4: CONTATO (#contato)                            -->
+    <!-- ======================================================= -->
+    <div id="view-contato" class="page-view">
+
+      <!-- HERO CONTATO -->
+      <section class="relative min-h-[60vh] flex items-end overflow-hidden bg-[#090D08]">
+        <img 
+          src="assets/contato_hero.webp" 
+          data-fallback-1="https://cayman-eta.vercel.app/assets/contato_hero.webp"
+          alt="Rafael Benetti em campo ao pôr do sol" 
+          style="object-position: center 40%;"
+          class="absolute inset-0 w-full h-full object-cover z-0"
+          onerror="handleImageFallback(this, 'Contato Cayman')"
+        />
+        <div class="absolute inset-0 z-[1] photo-hero-vignette pointer-events-none"></div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full py-16 sm:py-20">
+          <p class="font-mono text-xs font-semibold uppercase tracking-[0.22em] text-[#8FA885] mb-3 hero-text-shadow" data-i18n="cnt_hero_eyebrow">
+            Fale Conosco
+          </p>
+          <h1 class="font-display text-6xl sm:text-8xl tracking-wide leading-[0.9] text-[#F4F3EE] mb-4 hero-text-shadow">
+            <span data-i18n="cnt_hero_1">VAMOS</span><br>
+            <span class="text-amber" data-i18n="cnt_hero_2">CONVERSAR.</span>
+          </h1>
+          <p class="text-sm sm:text-lg text-[#F4F3EE]/90 max-w-2xl hero-text-shadow" data-i18n="cnt_hero_p">
+            Para empreendedores que buscam segurança jurídica, estudos que informam decisões e prazos que se cumprem.
+          </p>
+        </div>
+      </section>
+
+      <!-- FORMULÁRIO + INFORMAÇÕES DE CONTATO -->
+      <section class="py-24 bg-void border-t adaptive-border">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="grid lg:grid-cols-12 gap-12 items-start">
+
+            <!-- Coluna 1: Formulário -->
+            <div class="lg:col-span-7">
+              <div class="font-mono text-xs uppercase tracking-[0.22em] text-sage mb-6 flex items-center gap-3">
+                <span class="w-8 h-[2px] bg-amber"></span>
+                <span data-i18n="cnt_form_label">Envie uma Mensagem</span>
+              </div>
+
+              <form id="contact-form" class="surface-card rounded-2xl p-6 sm:p-8 space-y-5">
+                <div class="grid sm:grid-cols-2 gap-5">
+                  <div>
+                    <label for="f-name" class="block font-mono text-xs uppercase tracking-wider text-mutedtext mb-2" data-i18n="lbl_name">Nome *</label>
+                    <input type="text" id="f-name" name="name" required placeholder="Seu nome completo" class="w-full px-4 py-3 rounded-xl bg-void border adaptive-border text-sm text-offwhite focus:border-amber focus:outline-none" />
+                  </div>
+                  <div>
+                    <label for="f-email" class="block font-mono text-xs uppercase tracking-wider text-mutedtext mb-2">E-mail *</label>
+                    <input type="email" id="f-email" name="email" required placeholder="voce@empresa.com.br" class="w-full px-4 py-3 rounded-xl bg-void border adaptive-border text-sm text-offwhite focus:border-amber focus:outline-none" />
+                  </div>
+                </div>
+
+                <div class="grid sm:grid-cols-2 gap-5">
+                  <div>
+                    <label for="f-empresa" class="block font-mono text-xs uppercase tracking-wider text-mutedtext mb-2" data-i18n="lbl_company">Empresa</label>
+                    <input type="text" id="f-empresa" name="empresa" placeholder="Nome da organização" class="w-full px-4 py-3 rounded-xl bg-void border adaptive-border text-sm text-offwhite focus:border-amber focus:outline-none" />
+                  </div>
+                  <div>
+                    <label for="f-tel" class="block font-mono text-xs uppercase tracking-wider text-mutedtext mb-2" data-i18n="lbl_phone">Telefone</label>
+                    <input type="tel" id="f-tel" name="telefone" placeholder="(65) 99999-0000" class="w-full px-4 py-3 rounded-xl bg-void border adaptive-border text-sm text-offwhite focus:border-amber focus:outline-none" />
+                  </div>
+                </div>
+
+                <div>
+                  <label for="f-msg" class="block font-mono text-xs uppercase tracking-wider text-mutedtext mb-2" data-i18n="lbl_need">Descreva sua necessidade *</label>
+                  <textarea id="f-msg" name="message" rows="5" required placeholder="Informe o tipo de empreendimento, bioma ou estudo necessário (Fauna, Flora, PRAD, Licenciamento, Drone Thermal)..." class="w-full px-4 py-3 rounded-xl bg-void border adaptive-border text-sm text-offwhite focus:border-amber focus:outline-none"></textarea>
+                </div>
+
+                <button type="submit" class="inline-flex items-center gap-2.5 bg-amber hover:bg-amber-400 text-[#090D08] font-display tracking-wider text-lg px-7 py-3.5 rounded-xl transition-all shadow-md cursor-pointer">
+                  <span data-i18n="btn_send">Enviar Mensagem</span>
+                  <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                </button>
+
+                <p id="form-success" class="hidden font-mono text-xs text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 rounded-xl px-4 py-3" data-i18n="form_ok">
+                  Mensagem enviada com sucesso. Retornaremos em breve.
+                </p>
+              </form>
+            </div>
+
+            <!-- Coluna 2: Informações Institucionais + Simulador de Escopo Técnico -->
+            <div class="lg:col-span-5 space-y-8">
+              <div>
+                <div class="font-mono text-xs uppercase tracking-[0.22em] text-sage mb-6 flex items-center gap-3">
+                  <span class="w-8 h-[2px] bg-amber"></span>
+                  <span data-i18n="cnt_info_label">Informações</span>
+                </div>
+
+                <div class="surface-card rounded-2xl p-6 sm:p-8 divide-y adaptive-border">
+                  <div class="py-4 first:pt-0 grid grid-cols-[120px_1fr] gap-3 items-start">
+                    <div class="font-mono text-xs font-semibold uppercase tracking-widest text-amber-text pt-0.5">E-mail</div>
+                    <div class="text-sm sm:text-base font-medium text-offwhite break-all">
+                      <a href="mailto:contato@caymanambiental.com.br" class="border-b adaptive-border hover:border-amber pb-0.5 transition-colors">
+                        contato@caymanambiental.com.br
+                      </a>
+                    </div>
+                  </div>
+
+                  <div class="py-4 grid grid-cols-[120px_1fr] gap-3 items-start">
+                    <div class="font-mono text-xs font-semibold uppercase tracking-widest text-amber-text pt-0.5" data-i18n="info_phone">Telefone</div>
+                    <div class="text-sm sm:text-base font-medium text-offwhite">
+                      <a href="tel:+556530000000" class="border-b adaptive-border hover:border-amber pb-0.5 transition-colors">
+                        +55 (65) 3000-0000
+                      </a>
+                    </div>
+                  </div>
+
+                  <div class="py-4 grid grid-cols-[120px_1fr] gap-3 items-start">
+                    <div class="font-mono text-xs font-semibold uppercase tracking-widest text-amber-text pt-0.5" data-i18n="info_lead">Liderança</div>
+                    <div>
+                      <div class="text-base font-semibold text-offwhite">Rafael Benetti</div>
+                      <div class="text-xs sm:text-sm text-mutedtext mt-0.5" data-i18n="info_lead_role">Fundador &amp; Biólogo Responsável</div>
+                    </div>
+                  </div>
+
+                  <div class="py-4 grid grid-cols-[120px_1fr] gap-3 items-start">
+                    <div class="font-mono text-xs font-semibold uppercase tracking-widest text-amber-text pt-0.5" data-i18n="info_edu">Formação</div>
+                    <div class="text-xs sm:text-sm text-mutedtext leading-relaxed" data-i18n="info_edu_val">
+                      Biólogo (UNESP) · Mestre em Zoologia (UFMT)
+                    </div>
+                  </div>
+
+                  <div class="py-4 last:pb-0 grid grid-cols-[120px_1fr] gap-3 items-start">
+                    <div class="font-mono text-xs font-semibold uppercase tracking-widest text-amber-text pt-0.5" data-i18n="info_hours">Atendimento</div>
+                    <div class="text-xs sm:text-sm text-mutedtext" data-i18n="info_hours_val">
+                      Segunda a Sexta, das 08h às 18h
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- GERADOR RÁPIDO DE PRÉ-ESCOPO AMBIENTAL -->
+              <div class="surface-card rounded-2xl p-6 sm:p-7 space-y-4">
+                <div class="flex items-center justify-between">
+                  <span class="font-mono text-xs uppercase tracking-widest text-amber-text font-semibold" data-i18n="sim_badge">// PRÉ-DIAGNÓSTICO RÁPIDO</span>
+                  <i data-lucide="cpu" class="w-4 h-4 text-sage"></i>
+                </div>
+                <p class="text-xs text-mutedtext leading-relaxed" data-i18n="sim_desc">
+                  Selecione o bioma e a frente técnica para preencher automaticamente a descrição do seu pedido ou enviar direto pelo WhatsApp.
+                </p>
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label for="sim-biome" class="block font-mono text-[10px] uppercase text-mutedtext mb-1">Bioma</label>
+                    <select id="sim-biome" onchange="applyScopeToForm()" class="w-full px-3 py-2 rounded-xl bg-void border adaptive-border text-xs text-offwhite focus:border-amber focus:outline-none">
+                      <option value="Amazônia">Amazônia</option>
+                      <option value="Cerrado">Cerrado</option>
+                      <option value="Pantanal">Pantanal</option>
+                      <option value="Mata Atlântica">Mata Atlântica</option>
+                      <option value="Caatinga">Caatinga</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="sim-service" class="block font-mono text-[10px] uppercase text-mutedtext mb-1">Especialidade</label>
+                    <select id="sim-service" onchange="applyScopeToForm()" class="w-full px-3 py-2 rounded-xl bg-void border adaptive-border text-xs text-offwhite focus:border-amber focus:outline-none">
+                      <option value="Estudos de Fauna (EIA/RIMA)">01 · Fauna (EIA/RIMA)</option>
+                      <option value="Estudos de Flora & Fitossociologia">02 · Flora</option>
+                      <option value="Recuperação de Áreas Degradadas (PRAD)">03 · PRAD / Recuperação</option>
+                      <option value="Licenciamento Ambiental Completo">04 · Licenciamento</option>
+                      <option value="Monitoramento com Drone Thermal FLIR">05 · Drone Thermal</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="flex flex-wrap gap-2 pt-1">
+                  <button type="button" onclick="applyScopeToForm(true)" class="flex-1 px-3.5 py-2.5 rounded-xl bg-canopy border adaptive-border hover:border-amber font-mono text-xs text-offwhite font-semibold cursor-pointer transition-colors">
+                    Preencher Formulário
+                  </button>
+                  <button type="button" onclick="openWhatsAppQuote(true)" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-mono text-xs font-bold cursor-pointer transition-colors">
+                    <i data-lucide="message-circle" class="w-4 h-4"></i>
+                    <span>Cotar no WhatsApp</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+    </div>
+
+  </main>
+
+  <!-- BOTÃO FLUTUANTE DE WHATSAPP CONTEXTUAL -->
+  <button 
+    id="floating-whatsapp-btn"
+    onclick="openWhatsAppQuote(false)"
+    aria-label="Solicitar cotação pelo WhatsApp"
+    class="fixed bottom-6 left-6 z-40 flex items-center gap-2.5 bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-3 rounded-full shadow-2xl border border-emerald-400/40 transition-all hover:scale-105 cursor-pointer group"
+  >
+    <i data-lucide="message-circle" class="w-5 h-5 shrink-0"></i>
+    <span id="wa-btn-label" class="font-mono text-xs font-bold tracking-wide hidden sm:inline">Orçamento WhatsApp</span>
+  </button>
+  <!-- PUBLICATION CITATION & ABSTRACT MODAL -->
+  <div id="publication-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#090D08]/90" onclick="closePublicationModal()">
+    <div class="bg-[#1A1D0B] border border-amber/45 rounded-2xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl relative text-[#F4F3EE]" onclick="event.stopPropagation()">
+      <button onclick="closePublicationModal()" aria-label="Fechar" class="absolute top-4 right-4 p-2 rounded-xl bg-[#090D08]/85 border border-white/20 text-[#F4F3EE] hover:text-amber cursor-pointer">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+      <div id="publication-modal-body" class="space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- FOOTER INSTITUCIONAL                                      -->
+  <!-- ========================================================= -->
+  <footer class="bg-[#090D08] text-[#F4F3EE] border-t border-white/10 pt-16 pb-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-10 pb-12 border-b border-white/10">
+        <!-- Col 1 -->
+        <div class="space-y-4">
+          <div class="h-14 px-3 rounded-xl bg-[#1A1D0B] border border-amber/35 inline-flex items-center">
+            <img src="assets/logo%20(2).webp" data-fallback-1="https://cayman-eta.vercel.app/assets/logo (2).webp" alt="Cayman" class="h-11 w-auto object-contain" onerror="this.style.display='none';this.nextElementSibling.style.display='inline';" />
+            <span class="hidden font-display text-2xl tracking-widest text-[#F4F3EE]">CAYMAN</span>
+          </div>
+          <p class="text-xs sm:text-sm text-[#F4F3EE]/65 leading-relaxed" data-i18n="footer_bio">
+            Consultoria e assessoria ambiental especializada. Unindo rigor científico de base à aplicação prática no licenciamento de grandes operações.
+          </p>
+        </div>
+
+        <!-- Col 2 -->
+        <div>
+          <h4 class="font-mono text-xs uppercase tracking-widest text-amber mb-4" data-i18n="footer_nav">Navegação</h4>
+          <ul class="space-y-2.5 text-sm text-[#F4F3EE]/75">
+            <li><a href="#inicio" onclick="navigateTo('inicio', event)" class="hover:text-amber transition-colors" data-i18n="nav_home">Início</a></li>
+            <li><a href="#sobre" onclick="navigateTo('sobre', event)" class="hover:text-amber transition-colors" data-i18n="nav_about">Sobre</a></li>
+            <li><a href="#servicos" onclick="navigateTo('servicos', event)" class="hover:text-amber transition-colors" data-i18n="nav_services">Serviços</a></li>
+            <li><a href="#contato" onclick="navigateTo('contato', event)" class="hover:text-amber transition-colors" data-i18n="nav_contact">Contato</a></li>
+          </ul>
+        </div>
+
+        <!-- Col 3 -->
+        <div>
+          <h4 class="font-mono text-xs uppercase tracking-widest text-amber mb-4" data-i18n="nav_contact">Contato</h4>
+          <div class="space-y-3 text-sm">
+            <div>
+              <div class="font-mono text-[11px] text-[#8FA885]">E-mail</div>
+              <a href="mailto:contato@caymanambiental.com.br" class="text-[#F4F3EE]/85 hover:text-amber break-all">contato@caymanambiental.com.br</a>
+            </div>
+            <div>
+              <div class="font-mono text-[11px] text-[#8FA885]" data-i18n="info_phone">Telefone</div>
+              <a href="tel:+556530000000" class="text-[#F4F3EE]/85 hover:text-amber">+55 (65) 3000-0000</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Col 4 -->
+        <div>
+          <h4 class="font-mono text-xs uppercase tracking-widest text-amber mb-4" data-i18n="nav_services">Serviços</h4>
+          <p class="text-xs sm:text-sm text-[#F4F3EE]/65 leading-relaxed mb-4" data-i18n="footer_srv_p">
+            Atendimento e levantamentos de campo em todos os biomas do Brasil.
+          </p>
+          <a href="#contato" onclick="navigateTo('contato', event)" class="inline-flex items-center gap-2 bg-amber hover:bg-amber-400 text-[#090D08] font-display tracking-wider text-base px-5 py-2.5 rounded-xl transition-all">
+            <span data-i18n="footer_cta">Solicitar Diagnóstico</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#F4F3EE]/50 font-mono">
+        <p data-i18n="footer_copy">© 2026 Cayman Consultoria Ambiental. Todos os direitos reservados.</p>
+        <p>Feito por <strong class="text-amber tracking-wider">BRAZIL MEDIA</strong></p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- WILDLIFE LIGHTBOX MODAL -->
+  <div id="wildlife-lightbox" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#090D08]/90" onclick="closeWildlifeLightbox()">
+    <div class="bg-[#1A1D0B] border border-amber/45 rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl relative" onclick="event.stopPropagation()">
+      <button onclick="closeWildlifeLightbox()" aria-label="Fechar" class="absolute top-4 right-4 z-10 p-2 rounded-xl bg-[#090D08]/85 border border-white/20 text-[#F4F3EE] hover:text-amber cursor-pointer">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+      <div id="wildlife-lightbox-body"></div>
+    </div>
+  </div>
+
+  <script>
+    // ---------------------------------------------------------
+    // BRAZIL BIOMES DATA & INTERACTIVE MAP HANDLER
+    // ---------------------------------------------------------
+    const brazilBiomesData = {
+      amazonia: {
+        name: "Amazônia",
+        states: "AM, PA, RO, RR, AC, AP, TO, MA, MT",
+        focus: "Inventários em floresta ombrófila densa/aberta, bioacústica de quelônios (parceria INPA/CEQUA), monitoramento de grandes mamíferos e resgate de fauna em operações fluviais e hidrelétricas.",
+        protocols: [
+          "Bioacústica passiva de anuros e quelônios em sistemas ripários",
+          "Varredura térmica com drone FLIR em dossel fechado",
+          "Inventário botânico e fitossociologia de castanhais e angelins",
+          "Resgate e translocação segura de herpetofauna e mastofauna"
+        ]
+      },
+      cerrado: {
+        name: "Cerrado",
+        states: "GO, TO, MT, MS, MG, BA, SP, DF, MA, PI",
+        focus: "Levantamento fitossociológico e de herpetofauna na Cuesta Paulista e Brasil Central. Diagnósticos de savana estépica, campos limpos e matas de galeria para agro e mineração.",
+        protocols: [
+          "Pitfall traps (armadilhas de interceptação e queda) padronizadas",
+          "Busca ativa diurna e noturna em manchas de cerrado sensu stricto",
+          "Mapeamento fitofisionômico e cubagem de biomassa lenhosa",
+          "Avaliação de corredores ecológicos e conectividade de fragmentos"
+        ]
+      },
+      pantanal: {
+        name: "Pantanal",
+        states: "MT, MS",
+        focus: "Ecologia de áreas alagáveis, monitoramento de arara-azul, conservação de Panthera onca, manejo de jacarés (gênero Caiman) e dinâmica hídrica sazonal para projetos de infraestrutura.",
+        protocols: [
+          "Monitoramento por transectos aquáticos e censos aéreos térmicos",
+          "Busca ativa em cordilheiras, capões e baías sazonais",
+          "Avaliação de impacto em áreas de nidificação de psitacídeos",
+          "Planos de contingência de fauna para cheias e secas extremas"
+        ]
+      },
+      mata_atlantica: {
+        name: "Mata Atlântica",
+        states: "SP, RJ, MG, ES, PR, SC, RS, BA, SE, AL, PE, PB, RN, CE, PI, GO, MS",
+        focus: "Estudos de alta sensibilidade biológica na Serra do Mar e interior paulista (UNESP Botucatu e Butantan). Ampla experiência com espécies ameaçadas e florestas em regeneração.",
+        protocols: [
+          "Inventário herpetológico sistemático conforme metodologias do Butantan",
+          "Redes de neblina para avifauna e quirópteros em diferentes estratos",
+          "Caracterização de estágios sucessionais da vegetação (Res. CONAMA)",
+          "Projetos executivos de PRAD e compensação de reserva legal"
+        ]
+      },
+      caatinga: {
+        name: "Caatinga",
+        states: "BA, PE, CE, PI, PB, RN, AL, SE, MG",
+        focus: "Consultoria especializada para parques eólicos e complexos solares. Diagnósticos rápidos de biodiversidade em vegetação xerófila e monitoramento de quirópteros e avifauna.",
+        protocols: [
+          "Monitoramento de colisão e rotas migratórias para empreendimentos eólicos",
+          "Detecção ultrassônica de morcegos e inventário acústico",
+          "Levantamento de flora endêmica e espécies suculentas/cactáceas",
+          "Planos de afugentamento e salvamento de fauna na supressão"
+        ]
+      }
+    };
+
+    function selectBrazilBiome(biomeKey) {
+      const data = brazilBiomesData[biomeKey] || brazilBiomesData.amazonia;
+      const badge = document.getElementById('map-active-badge');
+      if (badge) badge.textContent = data.name.toUpperCase();
+
+      document.querySelectorAll('#brazil-biomes-svg path').forEach(path => {
+        path.setAttribute('fill', 'rgba(143, 168, 133, 0.16)');
+        path.setAttribute('stroke', '#8FA885');
+        path.setAttribute('stroke-width', '1.5');
+      });
+
+      const activePath = document.getElementById(`biome-path-${biomeKey}`);
+      if (activePath) {
+        activePath.setAttribute('fill', 'rgba(248, 170, 20, 0.35)');
+        activePath.setAttribute('stroke', '#F8AA14');
+        activePath.setAttribute('stroke-width', '2.5');
+      }
+
+      document.querySelectorAll('.map-biome-btn').forEach(btn => {
+        const isTarget = btn.getAttribute('data-map-btn') === biomeKey;
+        btn.className = isTarget
+          ? 'map-biome-btn px-3 py-1.5 rounded-lg bg-amber text-[#090D08] font-mono text-xs font-bold cursor-pointer'
+          : 'map-biome-btn px-3 py-1.5 rounded-lg bg-canopy border adaptive-border text-offwhite font-mono text-xs cursor-pointer';
+      });
+
+      const panel = document.getElementById('biome-detail-panel');
+      if (panel) {
+        panel.innerHTML = `
+          <div class="flex items-center justify-between gap-3 border-b adaptive-border pb-4">
+            <div>
+              <span class="font-mono text-[11px] uppercase tracking-widest text-amber-text font-semibold">BIOMA SELECIONADO</span>
+              <h4 class="font-display text-4xl tracking-wide text-offwhite mt-0.5">${data.name}</h4>
+            </div>
+            <span class="font-mono text-xs px-3 py-1.5 rounded-lg bg-canopy border adaptive-border text-sage">${data.states}</span>
+          </div>
+          <p class="text-sm sm:text-base text-mutedtext leading-relaxed">${data.focus}</p>
+          <div>
+            <div class="font-mono text-xs uppercase tracking-wider text-offwhite mb-2.5">Protocolos Aplicados em Campo:</div>
+            <ul class="space-y-2 text-xs sm:text-sm text-offwhite">
+              ${data.protocols.map(p => `<li class="flex items-start gap-2.5"><span class="w-1.5 h-1.5 rounded-full bg-amber mt-2 shrink-0"></span><span>${p}</span></li>`).join('')}
+            </ul>
+          </div>
+          <div class="pt-2">
+            <button onclick="requestBiomeQuote('${data.name}')" class="inline-flex items-center gap-2 bg-amber hover:bg-amber-400 text-[#090D08] font-display tracking-wider text-base px-5 py-2.5 rounded-xl transition-all cursor-pointer">
+              <span>Solicitar Estudo neste Bioma</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+        `;
+        lucide.createIcons();
+      }
+    }
+
+    function requestBiomeQuote(biomeName) {
+      const simBiome = document.getElementById('sim-biome');
+      if (simBiome) simBiome.value = biomeName;
+      navigateTo('contato');
+      applyScopeToForm(false);
+    }
+
+    const publicationsRepo = [
+      {
+        tag: "LIVRO TÉCNICO & GUIA DE CAMPO · 2 VOLUMES",
+        title: "Herpetofauna da Cuesta Paulista: Princípios Cuesta e Fauna (Vol. 1) e Guia de Campo (Vol. 2)",
+        author: "Rafael Benetti",
+        institution: "UNESP Botucatu · UFMT",
+        abstract: "Obra dividida em dois volumes complementares que reúne os fundamentos ecológicos, geomorfológicos e faunísticos da Cuesta Paulista (Vol. 1) e um guia ilustrado de identificação em campo para anfíbios e répteis da região (Vol. 2), servindo como base metodológica para levantamentos ambientais.",
+        citation: "BENETTI, R. Herpetofauna da Cuesta Paulista: Princípios Cuesta e Fauna (Vol. 1) e Guia de Campo (Vol. 2)."
+      },
+      {
+        tag: "ARTIGO TAXONÔMICO · NOVA ESPÉCIE",
+        title: "Descrição da espécie de lagarto Tropidurus madeiramamore (Squamata: Tropiduridae), endêmica de Rondônia",
+        author: "Rafael Benetti & colaboradores",
+        institution: "Mestrado em Zoologia · UFMT Cuiabá/MT",
+        abstract: "Descrição morfológica, diagnóstica e geográfica da espécie Tropidurus madeiramamore, lagarto endêmico da região dos rios Madeira-Mamoré em Rondônia, evidenciando a importância do rigor taxonômico na avaliação de áreas de endemismo na Amazônia.",
+        citation: "BENETTI, R. et al. Descrição taxonômica de Tropidurus madeiramamore (endêmica de Rondônia). Programa de Pós-Graduação em Zoologia, UFMT."
+      },
+      {
+        tag: "CURADORIA & EXPEDIÇÕES CIENTÍFICAS",
+        title: "Coleção Herpetológica 'Alphonse Richard Hoge' — Expedições pelos Biomas Brasileiros",
+        author: "Rafael Benetti (Técnico de Coleção & Pesquisador)",
+        institution: "Instituto Butantan · São Paulo/SP",
+        abstract: "Organização logística e científica de expedições de coleta de herpetofauna nos diversos biomas brasileiros, curadoria de acervo zoológico e publicação de artigos científicos oriundos de pesquisas próprias e colaborativas.",
+        citation: "Coleção Herpetológica Alphonse Richard Hoge — Instituto Butantan, São Paulo/SP."
+      },
+      {
+        tag: "PESQUISA EM ANDAMENTO · BIOACÚSTICA",
+        title: "Projetos de Pesquisa em Bioacústica de Quelônios Amazônicos",
+        author: "Rafael Benetti (Pesquisador Colaborador)",
+        institution: "Centro de Estudos de Quelônios Amazônicos (CEQUA / INPA · Manaus/AM)",
+        abstract: "Aplicação de monitoramento acústico passivo e análise bioacústica para detecção, comportamento e conservação de quelônios amazônicos no âmbito do CEQUA/INPA em Manaus/AM.",
+        citation: "Centro de Estudos de Quelônios Amazônicos (CEQUA) — Instituto Nacional de Pesquisas da Amazônia (INPA), Manaus/AM."
+      }
+    ];
+
+    function openPublicationModal(idx) {
+      const pub = publicationsRepo[idx];
+      const modal = document.getElementById('publication-modal');
+      document.getElementById('publication-modal-body').innerHTML = `
+        <span class="font-mono text-xs uppercase tracking-widest text-amber">${pub.tag}</span>
+        <h3 class="font-display text-3xl sm:text-4xl tracking-wide text-[#F4F3EE] leading-tight">${pub.title}</h3>
+        <div class="font-mono text-xs text-[#8FA885]">${pub.author} · ${pub.institution}</div>
+        <p class="text-sm text-[#F4F3EE]/85 leading-relaxed">${pub.abstract}</p>
+        <div class="bg-[#090D08] border border-white/15 rounded-xl p-4">
+          <div class="font-mono text-[10px] uppercase tracking-wider text-amber mb-1">Referência Bibliográfica:</div>
+          <p id="pub-citation-text" class="font-mono text-xs text-[#F4F3EE]/80 select-all">${pub.citation}</p>
+        </div>
+        <div class="pt-1">
+          <button onclick="copyCitationText()" class="inline-flex items-center gap-2 bg-amber hover:bg-amber-400 text-[#090D08] font-mono text-xs font-bold px-4 py-2.5 rounded-xl cursor-pointer">
+            <i data-lucide="copy" class="w-4 h-4"></i>
+            <span>Copiar Citação</span>
+          </button>
+        </div>
+      `;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closePublicationModal() {
+      const modal = document.getElementById('publication-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function copyCitationText() {
+      const text = document.getElementById('pub-citation-text')?.textContent || '';
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      temp.remove();
+      showToast(langState === 'pt' ? 'Citação copiada para a área de transferência.' : 'Citation copied to clipboard.');
+    }
+
+    // ---------------------------------------------------------
+    // 4C. SCOPE PRE-ASSESSMENT & CONTEXTUAL WHATSAPP QUOTE
+    // ---------------------------------------------------------
+    function applyScopeToForm(notify = false) {
+      const biome = document.getElementById('sim-biome')?.value || 'Amazônia';
+      const srv = document.getElementById('sim-service')?.value || 'Estudos de Fauna (EIA/RIMA)';
+      const msgField = document.getElementById('f-msg');
+      if (msgField) {
+        msgField.value = langState === 'pt'
+          ? `Olá, Rafael! Gostaria de solicitar um diagnóstico técnico e orçamento para ${srv} no bioma ${biome}.`
+          : `Hello Rafael! I would like to request a technical assessment and quote for ${srv} in the ${biome} biome.`;
+      }
+      if (notify) {
+        showToast(langState === 'pt' ? 'Pré-escopo preenchido no formulário.' : 'Pre-scope filled into the contact form.');
+      }
+    }
+
+    function openWhatsAppQuote(fromSimulator = false) {
+      const phone = '556530000000';
+      let msg = '';
+      if (fromSimulator) {
+        const biome = document.getElementById('sim-biome')?.value || 'Amazônia';
+        const srv = document.getElementById('sim-service')?.value || 'Consultoria Ambiental';
+        msg = langState === 'pt'
+          ? `Olá, Cayman Consultoria Ambiental! Gostaria de solicitar um orçamento para *${srv}* no bioma *${biome}*.`
+          : `Hello Cayman Environmental Consulting! I would like a quote for *${srv}* in the *${biome}* biome.`;
+      } else {
+        const contextMap = {
+          inicio: langState === 'pt' ? 'consultoria ambiental e estudos de campo' : 'environmental consulting and field studies',
+          sobre: langState === 'pt' ? 'assessoria técnica com Rafael Benetti' : 'technical advisory with Rafael Benetti',
+          servicos: langState === 'pt' ? 'serviços de Fauna, Flora, PRAD, Licenciamento ou Drone Thermal' : 'Fauna, Flora, PRAD, Licensing, or Thermal Drone services',
+          contato: langState === 'pt' ? 'um diagnóstico técnico para meu empreendimento' : 'a technical assessment for my project'
+        };
+        const topic = contextMap[currentPage] || contextMap.inicio;
+        msg = langState === 'pt'
+          ? `Olá, Cayman! Vim pelo site e gostaria de conversar sobre ${topic}.`
+          : `Hello Cayman! I visited your website and would like to discuss ${topic}.`;
+      }
+      const url = `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
+      window.open(url, '_blank', 'noopener');
+    }
+
+    // ---------------------------------------------------------
+    // 1. MULTI-PAGE NAVIGATION CONTROLLER (#inicio, #sobre, #servicos, #contato)
+    // ---------------------------------------------------------
+    const validPages = ['inicio', 'sobre', 'servicos', 'contato'];
+    let currentPage = 'inicio';
+
+    function navigateTo(pageKey, event) {
+      if (event) event.preventDefault();
+      if (!validPages.includes(pageKey)) pageKey = 'inicio';
+      currentPage = pageKey;
+
+      if (window.location.hash !== '#' + pageKey) {
+        history.replaceState(null, '', '#' + pageKey);
+      }
+
+      // Show only selected view
+      document.querySelectorAll('.page-view').forEach(section => {
+        section.classList.remove('active-view');
+      });
+      const activeSection = document.getElementById('view-' + pageKey);
+      if (activeSection) {
+        activeSection.classList.add('active-view');
+      }
+
+      // Highlight active navigation tab (Desktop & Mobile)
+      document.querySelectorAll('.nav-tab-link').forEach(link => {
+        const target = link.getAttribute('data-nav-target');
+        const isMobile = link.closest('#mobile-menu') !== null;
+        if (target === pageKey) {
+          if (isMobile) {
+            link.className = 'nav-tab-link block px-3.5 py-2.5 rounded-xl text-base font-semibold bg-amber/15 text-amber-text';
+          } else {
+            link.className = 'nav-tab-link py-2 border-b-2 border-amber text-amber-text font-semibold transition-colors';
+          }
+        } else {
+          if (isMobile) {
+            link.className = 'nav-tab-link block px-3.5 py-2.5 rounded-xl text-base font-medium text-offwhite hover:bg-elevated';
+          } else {
+            link.className = 'nav-tab-link py-2 border-b-2 border-transparent text-offwhite hover:text-amber-text transition-colors';
+          }
+        }
+      });
+
+      // Ensure hero video plays smoothly when returning to Início
+      if (pageKey === 'inicio') {
+        const vid = document.getElementById('hero-video-el');
+        if (vid && vid.paused) {
+          vid.play().catch(() => {});
+        }
+      }
+
+      // Resize 3D canvas when entering Serviços
+      if (pageKey === 'servicos' && renderer && camera) {
+        setTimeout(() => {
+          const canvas = document.getElementById('webgl-viewport');
+          if (canvas && canvas.parentElement) {
+            const w = canvas.parentElement.clientWidth;
+            const h = canvas.parentElement.clientHeight;
+            camera.aspect = w / h;
+            camera.updateProjectionMatrix();
+            renderer.setSize(w, h);
+          }
+        }, 50);
+      }
+
+      // Close mobile menu and scroll to top
+      document.getElementById('mobile-menu').classList.add('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    window.addEventListener('hashchange', () => {
+      const hashPage = window.location.hash.replace('#', '');
+      if (validPages.includes(hashPage)) {
+        navigateTo(hashPage);
+      }
+    });
+
+    // ---------------------------------------------------------
+    // 2. DARK MODE / LIGHT MODE CONTROLLER
+    // ---------------------------------------------------------
+    let currentTheme = localStorage.getItem('cayman_theme') || 'dark';
+    let langState = 'pt';
+
+    function applyColorTheme(theme, notify = false) {
+      currentTheme = theme;
+      document.documentElement.setAttribute('data-theme', theme);
+      localStorage.setItem('cayman_theme', theme);
+
+      const sunIcon = document.getElementById('theme-icon-sun');
+      const moonIcon = document.getElementById('theme-icon-moon');
+      const labelText = document.getElementById('theme-label-text');
+
+      if (theme === 'light') {
+        sunIcon.classList.remove('hidden');
+        moonIcon.classList.add('hidden');
+        labelText.textContent = langState === 'pt' ? 'Claro' : 'Light';
+      } else {
+        sunIcon.classList.add('hidden');
+        moonIcon.classList.remove('hidden');
+        labelText.textContent = langState === 'pt' ? 'Escuro' : 'Dark';
+      }
+
+      if (notify) {
+        showToast(theme === 'light' ? 'Modo Claro ativado.' : 'Modo Escuro ativado.');
+      }
+    }
+
+    function toggleColorTheme() {
+      applyColorTheme(currentTheme === 'dark' ? 'light' : 'dark', true);
+    }
+
+    // ---------------------------------------------------------
+    // 3. IMAGE FALLBACK HANDLER
+    // ---------------------------------------------------------
+    function handleImageFallback(imgEl, label) {
+      const fb1 = imgEl.getAttribute('data-fallback-1');
+      if (fb1 && !imgEl.dataset.triedFb1) {
+        imgEl.dataset.triedFb1 = 'true';
+        imgEl.src = fb1;
+        return;
+      }
+      imgEl.onerror = null;
+      imgEl.src = `data:image/svg+xml;utf8,${encodeURIComponent(`
+        <svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+          <rect width="800" height="600" fill="#1A1D0B"/>
+          <text x="400" y="290" fill="#F8AA14" font-family="sans-serif" font-size="32" font-weight="bold" text-anchor="middle">CAYMAN</text>
+          <text x="400" y="335" fill="#8FA885" font-family="monospace" font-size="16" text-anchor="middle">${label}</text>
+        </svg>
+      `)}`;
+    }
+
+    // ---------------------------------------------------------
+    // 4. WILDLIFE GALLERY ("FAUNA EM CAMPO" — 6 SPECIES)
+    // ---------------------------------------------------------
+    const wildlifeSpecies = [
+      {
+        common: "Anta",
+        scientific: "Tapirus terrestris",
+        group: "MASTOFAUNA",
+        biome: "Amazônia · Cerrado · Pantanal · Mata Atlântica",
+        desc: "Maior mamífero terrestre da América do Sul; espécie-chave na dispersão de sementes e manutenção da integridade florestal.",
+        imgPrimary: "assets/fauna_anta.webp",
+        imgFallback1: "assets/fauna_anta.webp"
+      },
+      {
+        common: "Arara-azul",
+        scientific: "Anodorhynchus hyacinthinus",
+        group: "AVIFAUNA",
+        biome: "Pantanal · Cerrado · Amazônia",
+        desc: "Monitoramento de ninhos naturais, rotas de forrageamento e conservação de habitats críticos em grandes empreendimentos.",
+        imgPrimary: "assets/fauna_arara.webp",
+        imgFallback1: "assets/fauna_arara.webp"
+      },
+      {
+        common: "Jararaca",
+        scientific: "Bothrops sp.",
+        group: "HERPETOFAUNA",
+        biome: "Mata Atlântica · Cerrado · Amazônia",
+        desc: "Viperídeo de relevância ecológica e toxinológica; protocolos especializados de busca ativa, resgate e manejo seguro.",
+        imgPrimary: "assets/fauna_cobra.webp",
+        imgFallback1: "assets/fauna_cobra.webp"
+      },
+      {
+        common: "Galo-da-serra",
+        scientific: "Rupicola rupicola",
+        group: "AVIFAUNA",
+        biome: "Amazônia · Escudo das Guianas",
+        desc: "Espécie emblemática associada a florestas úmidas preservadas e formações rochosas amazônicas.",
+        imgPrimary: "assets/fauna_galo_hd.webp",
+        imgFallback1: "assets/fauna_galo_hd.webp"
+      },
+      {
+        common: "Perereca",
+        scientific: "Hylidae",
+        group: "ANUROFAUNA",
+        biome: "Todos os Biomas Brasileiros",
+        desc: "Anfíbio arborícola monitorado via levantamentos bioacústicos noturnos e busca ativa em ambientes ripários.",
+        imgPrimary: "assets/fauna_perereca.webp",
+        imgFallback1: "assets/fauna_perereca.webp"
+      },
+      {
+        common: "Perereca verde",
+        scientific: "Phyllomedusidae",
+        group: "ANUROFAUNA",
+        biome: "Amazônia · Cerrado · Mata Atlântica",
+        desc: "Anuro de hábitos arborícolas especializados e desova foliar; bioindicador sensível da qualidade ambiental.",
+        imgPrimary: "assets/fauna_perereca2.webp",
+        imgFallback1: "assets/fauna_perereca2.webp"
+      }
+    ];
+
+    function renderWildlifeGallery() {
+      const marquee = document.getElementById('fauna-marquee-container');
+      const grid = document.getElementById('wildlife-gallery-grid');
+      if (!marquee || !grid) return;
+      const doubled = [...wildlifeSpecies, ...wildlifeSpecies];
+      marquee.innerHTML = doubled.map((sp, idx) => `
+        <button onclick="openWildlifeLightbox(${idx % wildlifeSpecies.length})" class="relative w-52 h-36 rounded-xl overflow-hidden border border-white/15 hover:border-amber shrink-0 group cursor-pointer focus:outline-none bg-[#1A1D0B]">
+          <img 
+            src="${sp.imgPrimary}" 
+            data-fallback-1="${sp.imgFallback1}"
+            alt="${sp.common}"
+            loading="lazy"
+            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            onerror="handleImageFallback(this, '${sp.common}')"
+          />
+          <div class="absolute inset-0 bg-gradient-to-t from-[#090D08]/85 via-transparent to-transparent flex items-end p-3">
+            <div class="text-left">
+              <div class="font-display text-lg tracking-wide text-[#F4F3EE] leading-none">${sp.common}</div>
+              <div class="font-mono text-[10px] italic text-amber">${sp.scientific}</div>
+            </div>
+          </div>
+        </button>
+      `).join('');
+
+      grid.innerHTML = wildlifeSpecies.map((sp, i) => `
+        <article onclick="openWildlifeLightbox(${i})" class="rounded-2xl overflow-hidden bg-[#1A1D0B] border border-white/10 hover:border-amber/60 flex flex-col justify-between cursor-pointer group transition-all">
+          <div>
+            <div class="relative h-64 bg-[#090D08] overflow-hidden">
+              <img 
+                src="${sp.imgPrimary}" 
+                data-fallback-1="${sp.imgFallback1}"
+                alt="${sp.common} (${sp.scientific})"
+                loading="lazy"
+                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                onerror="handleImageFallback(this, '${sp.common}')"
+              />
+              <span class="absolute top-3 left-3 font-mono text-[10px] px-2.5 py-1 rounded bg-[#090D08]/85 border border-white/15 text-[#8FA885]">
+                ${sp.group}
+              </span>
+            </div>
+            <div class="p-6 pb-4">
+              <h3 class="font-display text-3xl tracking-wide text-[#F4F3EE]">${sp.common}</h3>
+              <p class="font-mono text-xs italic text-amber mt-0.5 mb-3">${sp.scientific}</p>
+              <p class="text-xs sm:text-sm text-[#F4F3EE]/70 leading-relaxed">${sp.desc}</p>
+            </div>
+          </div>
+          <div class="px-6 py-3.5 border-t border-white/10 bg-[#090D08]/60 flex items-center justify-between font-mono text-[11px] text-[#8FA885]">
+            <span>${sp.biome}</span>
+            <i data-lucide="maximize-2" class="w-3.5 h-3.5 text-amber"></i>
+          </div>
+        </article>
+      `).join('');
+      lucide.createIcons();
+    }
+    renderWildlifeGallery();
+
+    function openWildlifeLightbox(idx) {
+      const sp = wildlifeSpecies[idx];
+      const box = document.getElementById('wildlife-lightbox');
+      document.getElementById('wildlife-lightbox-body').innerHTML = `
+        <div class="relative aspect-[16/10] bg-[#090D08]">
+          <img 
+            src="${sp.imgPrimary}" 
+            data-fallback-1="${sp.imgFallback1}"
+            alt="${sp.common}"
+            class="w-full h-full object-cover"
+            onerror="handleImageFallback(this, '${sp.common}')"
+          />
+          <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-[#090D08] via-[#090D08]/80 to-transparent p-6 sm:p-8">
+            <span class="font-mono text-xs text-[#8FA885] uppercase tracking-widest">${sp.group} · ${sp.biome}</span>
+            <h3 class="font-display text-4xl sm:text-5xl tracking-wide text-[#F4F3EE] mt-1">${sp.common} <span class="text-amber italic text-2xl sm:text-3xl">(${sp.scientific})</span></h3>
+            <p class="text-sm text-[#F4F3EE]/85 mt-2 max-w-2xl">${sp.desc}</p>
+          </div>
+        </div>
+      `;
+      box.classList.remove('hidden');
+      box.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeWildlifeLightbox() {
+      const box = document.getElementById('wildlife-lightbox');
+      box.classList.add('hidden');
+      box.classList.remove('flex');
+    }
+
+    // ---------------------------------------------------------
+    // 5. THREE.JS 3D TERRAIN, BIOME TREES & ARTICULATED FLIR DRONE
+    // ---------------------------------------------------------
+    let scene, camera, renderer, terrainMesh, wireframeMesh, droneGroup, gimbalGroup, scanPlane;
+    let vegetationGroup, waterPlane;
+    let droneRotors = [];
+    let thermalTargets = [];
+    let flirActive = true;
+    let droneFpvMode = false;
+    let currentBiomeKey = 'amazonia';
+    let isDragging = false;
+    let prevMouse = { x: 0, y: 0 };
+    let spherical = { radius: 22, theta: 0.55, phi: 0.95 };
+
+    const biomeConfigs = {
+      amazonia: {
+        name: "Amazônia Meridional (RO/AM)",
+        coords: "LAT -10.82° · LON -65.34° · ALT 120m",
+        floraInfo: "Dossel Denso · Castanheiras & Angelins",
+        wireColor: 0x10b981,
+        treeStyle: 'amazonia',
+        treeCount: 42,
+        hasWater: false,
+        freq: 0.28,
+        amp: 2.3
+      },
+      cerrado: {
+        name: "Cerrado & Cuesta Paulista (SP/MT)",
+        coords: "LAT -22.88° · LON -48.44° · ALT 840m",
+        floraInfo: "Cerrado Sensu Stricto · Árvores Tortuosas",
+        wireColor: 0x8FA885,
+        treeStyle: 'cerrado',
+        treeCount: 24,
+        hasWater: false,
+        freq: 0.22,
+        amp: 3.0
+      },
+      pantanal: {
+        name: "Planície Pantaneira (MT/MS)",
+        coords: "LAT -16.50° · LON -56.62° · ALT 110m",
+        floraInfo: "Planície Alagável · Buritis, Carandás & Capões",
+        wireColor: 0x34d399,
+        treeStyle: 'pantanal',
+        treeCount: 28,
+        hasWater: true,
+        freq: 0.34,
+        amp: 1.25
+      },
+      mata_atlantica: {
+        name: "Serra do Mar · Mata Atlântica",
+        coords: "LAT -23.55° · LON -46.63° · ALT 920m",
+        floraInfo: "Floresta Ombrófila Densa · Encosta Serrana",
+        wireColor: 0x059669,
+        treeStyle: 'mata_atlantica',
+        treeCount: 46,
+        hasWater: false,
+        freq: 0.30,
+        amp: 3.5
+      }
+    };
+
+    function getTerrainElevation(x, z, biomeKey) {
+      const cfg = biomeConfigs[biomeKey] || biomeConfigs.amazonia;
+      return Math.sin(x * cfg.freq) * Math.cos(z * cfg.freq) * cfg.amp +
+             Math.sin((x + z) * 0.45) * (cfg.amp * 0.35);
+    }
+
+    function buildArticulatedFLIRDrone() {
+      const group = new THREE.Group();
+
+      // Chassis central em fibra de carbono
+      const bodyMat = new THREE.MeshStandardMaterial({ color: 0x1e241c, metalness: 0.7, roughness: 0.28 });
+      const amberMat = new THREE.MeshStandardMaterial({ color: 0xF8AA14, metalness: 0.5, roughness: 0.3 });
+
+      const core = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.28, 0.72), bodyMat);
+      group.add(core);
+
+      // Módulo superior RTK / GPS
+      const topShell = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.14, 0.52), amberMat);
+      topShell.position.y = 0.2;
+      group.add(topShell);
+
+      const gpsMast = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.24, 8), bodyMat);
+      gpsMast.position.set(-0.22, 0.36, 0);
+      group.add(gpsMast);
+
+      const gpsDisc = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.05, 16), amberMat);
+      gpsDisc.position.set(-0.22, 0.49, 0);
+      group.add(gpsDisc);
+
+      // Trem de pouso duplo
+      [-0.36, 0.36].forEach(zOffset => {
+        const skid = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.1, 8), bodyMat);
+        skid.rotation.z = Math.PI / 2;
+        skid.position.set(0, -0.42, zOffset);
+        group.add(skid);
+
+        [-0.32, 0.32].forEach(xStrut => {
+          const strut = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.36, 8), bodyMat);
+          strut.position.set(xStrut, -0.25, zOffset);
+          group.add(strut);
+        });
+      });
+
+      // 4 Braços diagonais, motores, LEDs e hélices
+      droneRotors = [];
+      const armAngles = [Math.PI / 4, (3 * Math.PI) / 4, (5 * Math.PI) / 4, (7 * Math.PI) / 4];
+      armAngles.forEach((angle, idx) => {
+        const armLen = 1.35;
+        const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.055, armLen, 10), bodyMat);
+        arm.rotation.z = Math.PI / 2;
+        arm.rotation.y = angle;
+        arm.position.set(Math.cos(angle) * (armLen * 0.5), 0.04, Math.sin(angle) * (armLen * 0.5));
+        group.add(arm);
+
+        const tipX = Math.cos(angle) * armLen;
+        const tipZ = Math.sin(angle) * armLen;
+
+        // Pod do motor
+        const motor = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.16, 14), amberMat);
+        motor.position.set(tipX, 0.11, tipZ);
+        group.add(motor);
+
+        // LED de navegação (vermelho bombordo / verde estibordo)
+        const ledColor = idx < 2 ? 0xef4444 : 0x10b981;
+        const led = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 8), new THREE.MeshBasicMaterial({ color: ledColor }));
+        led.position.set(tipX, 0.01, tipZ);
+        group.add(led);
+
+        // Hélice giratória
+        const blade = new THREE.Mesh(
+          new THREE.BoxGeometry(0.95, 0.015, 0.09),
+          new THREE.MeshBasicMaterial({ color: 0xF4F3EE, transparent: true, opacity: 0.78 })
+        );
+        blade.position.set(tipX, 0.21, tipZ);
+        group.add(blade);
+        droneRotors.push(blade);
+      });
+
+      // Gimbal Estabilizado + Lente Térmica FLIR
+      gimbalGroup = new THREE.Group();
+      gimbalGroup.position.set(0.35, -0.24, 0);
+
+      const camHousing = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.26, 0.28), bodyMat);
+      gimbalGroup.add(camHousing);
+
+      const lensBarrel = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.16, 16), amberMat);
+      lensBarrel.rotation.z = Math.PI / 2;
+      lensBarrel.position.set(0.18, 0, 0);
+      gimbalGroup.add(lensBarrel);
+
+      const lensGlass = new THREE.Mesh(new THREE.CircleGeometry(0.09, 16), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
+      lensGlass.rotation.y = Math.PI / 2;
+      lensGlass.position.set(0.262, 0, 0);
+      gimbalGroup.add(lensGlass);
+
+      // Feixe de varredura infravermelha
+      scanPlane = new THREE.Mesh(
+        new THREE.ConeGeometry(3.1, 6.2, 28, 1, true),
+        new THREE.MeshBasicMaterial({ color: 0xF8AA14, transparent: true, opacity: 0.16, side: THREE.DoubleSide })
+      );
+      scanPlane.position.set(0.2, -3.1, 0);
+      gimbalGroup.add(scanPlane);
+
+      group.add(gimbalGroup);
+      return group;
+    }
+
+    function populateBiomeVegetation(biomeKey) {
+      if (!vegetationGroup) return;
+      while (vegetationGroup.children.length > 0) {
+        vegetationGroup.remove(vegetationGroup.children[0]);
+      }
+
+      const cfg = biomeConfigs[biomeKey] || biomeConfigs.amazonia;
+      if (waterPlane) {
+        waterPlane.visible = cfg.hasWater;
+      }
+
+      const trunkMat = new THREE.MeshStandardMaterial({
+        color: flirActive ? 0x3b2f1e : 0x4a3728,
+        roughness: 0.9
+      });
+
+      const canopyPalette = flirActive
+        ? [0x2a4d3e, 0x3b6e57, 0x1e3a2f]
+        : biomeKey === 'cerrado'
+          ? [0x6b8e23, 0x8FA885, 0x556b2f]
+          : biomeKey === 'pantanal'
+            ? [0x2e8b57, 0x3cb371, 0x6b8e23]
+            : [0x1b5e20, 0x2e7d32, 0x388e3c];
+
+      for (let i = 0; i < cfg.treeCount; i++) {
+        // Distribuição determinística pseudo-aleatória por índice
+        const seed1 = Math.sin(i * 12.9898 + 1.2) * 43758.5453;
+        const seed2 = Math.sin(i * 78.233 + 3.4) * 43758.5453;
+        const rx = (seed1 - Math.floor(seed1) - 0.5) * 20.5;
+        const rz = (seed2 - Math.floor(seed2) - 0.5) * 20.5;
+        const groundY = getTerrainElevation(rx, rz, biomeKey);
+
+        // No Pantanal, evita árvores dentro das áreas mais alagadas
+        if (cfg.hasWater && groundY < -0.35) continue;
+
+        const tree = new THREE.Group();
+        const mat = new THREE.MeshStandardMaterial({
+          color: canopyPalette[i % canopyPalette.length],
+          roughness: 0.8,
+          flatShading: true
+        });
+
+        if (cfg.treeStyle === 'amazonia' || cfg.treeStyle === 'mata_atlantica') {
+          const h = 1.4 + (i % 4) * 0.35;
+          const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.15, h, 7), trunkMat);
+          trunk.position.y = h * 0.5;
+          tree.add(trunk);
+
+          const crown1 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.75 + (i % 3) * 0.15, 0), mat);
+          crown1.position.y = h + 0.35;
+          crown1.scale.set(1.25, 0.72, 1.25);
+          tree.add(crown1);
+
+          const crown2 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.55, 0), mat);
+          crown2.position.set(0.28, h + 0.55, -0.2);
+          crown2.scale.set(1.1, 0.7, 1.1);
+          tree.add(crown2);
+        } else if (cfg.treeStyle === 'cerrado') {
+          const h = 0.95 + (i % 3) * 0.22;
+          const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.13, h, 6), trunkMat);
+          trunk.position.y = h * 0.5;
+          trunk.rotation.z = ((i % 5) - 2) * 0.08;
+          tree.add(trunk);
+
+          const crown = new THREE.Mesh(new THREE.IcosahedronGeometry(0.62, 0), mat);
+          crown.position.set(((i % 5) - 2) * 0.08, h + 0.25, 0);
+          crown.scale.set(1.3, 0.58, 1.15);
+          tree.add(crown);
+        } else if (cfg.treeStyle === 'pantanal') {
+          // Palmeiras (Buritis/Carandás) e capões
+          const h = 1.5 + (i % 3) * 0.3;
+          const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.09, h, 7), trunkMat);
+          trunk.position.y = h * 0.5;
+          tree.add(trunk);
+
+          for (let f = 0; f < 5; f++) {
+            const frond = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.9, 5), mat);
+            const ang = (f / 5) * Math.PI * 2;
+            frond.position.set(Math.cos(ang) * 0.35, h + 0.1, Math.sin(ang) * 0.35);
+            frond.rotation.z = -Math.cos(ang) * 1.1;
+            frond.rotation.x = Math.sin(ang) * 1.1;
+            tree.add(frond);
+          }
+        }
+
+        tree.position.set(rx, groundY - 0.05, rz);
+        vegetationGroup.add(tree);
+      }
+    }
+
+    function init3DEngine() {
+      const canvas = document.getElementById('webgl-viewport');
+      if (!canvas) return;
+      const container = canvas.parentElement;
+
+      scene = new THREE.Scene();
+      scene.fog = new THREE.FogExp2(0x090D08, 0.022);
+
+      camera = new THREE.PerspectiveCamera(48, Math.max(1, container.clientWidth) / Math.max(1, container.clientHeight), 0.1, 100);
+      updateCameraFromSpherical();
+
+      renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+      renderer.setSize(container.clientWidth || 800, container.clientHeight || 440);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+      scene.add(new THREE.AmbientLight(0xffffff, 0.65));
+      const dirLight = new THREE.DirectionalLight(0xF8AA14, 1.15);
+      dirLight.position.set(12, 18, 10);
+      scene.add(dirLight);
+
+      const geo = new THREE.PlaneGeometry(24, 24, 52, 52);
+      geo.rotateX(-Math.PI / 2);
+
+      terrainMesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({
+        color: 0x1A1D0B, roughness: 0.8, metalness: 0.18, flatShading: true
+      }));
+      scene.add(terrainMesh);
+
+      wireframeMesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({
+        color: 0xF8AA14, wireframe: true, transparent: true, opacity: 0.28
+      }));
+      wireframeMesh.position.y = 0.03;
+      scene.add(wireframeMesh);
+
+      // Espelho d'água para áreas alagáveis do Pantanal
+      waterPlane = new THREE.Mesh(
+        new THREE.PlaneGeometry(23.8, 23.8),
+        new THREE.MeshStandardMaterial({
+          color: 0x0ea5e9,
+          transparent: true,
+          opacity: 0.42,
+          roughness: 0.15,
+          metalness: 0.6
+        })
+      );
+      waterPlane.rotation.x = -Math.PI / 2;
+      waterPlane.position.y = -0.35;
+      waterPlane.visible = false;
+      scene.add(waterPlane);
+
+      vegetationGroup = new THREE.Group();
+      scene.add(vegetationGroup);
+
+      deformTerrainGeometry('amazonia');
+      populateBiomeVegetation('amazonia');
+
+      // Assinaturas Térmicas de Fauna no Terreno
+      [{ x: -4.2, z: -3.0, color: 0xef4444 }, { x: 3.8, z: 2.4, color: 0xF8AA14 }, { x: -1.5, z: 4.5, color: 0xef4444 }].forEach(pt => {
+        const group = new THREE.Group();
+        const core = new THREE.Mesh(new THREE.SphereGeometry(0.32, 16, 16), new THREE.MeshBasicMaterial({ color: pt.color }));
+        const halo = new THREE.Mesh(
+          new THREE.RingGeometry(0.48, 0.78, 24),
+          new THREE.MeshBasicMaterial({ color: 0xF8AA14, side: THREE.DoubleSide, transparent: true, opacity: 0.85 })
+        );
+        halo.rotation.x = -Math.PI / 2;
+        group.add(core);
+        group.add(halo);
+        const yGround = getTerrainElevation(pt.x, pt.z, 'amazonia');
+        group.position.set(pt.x, yGround + 0.45, pt.z);
+        scene.add(group);
+        thermalTargets.push({ group, halo, x: pt.x, z: pt.z });
+      });
+
+      droneGroup = buildArticulatedFLIRDrone();
+      droneGroup.position.set(0, 6.4, 0);
+      scene.add(droneGroup);
+
+      canvas.addEventListener('mousedown', (e) => { isDragging = true; prevMouse = { x: e.clientX, y: e.clientY }; });
+      window.addEventListener('mouseup', () => { isDragging = false; });
+      window.addEventListener('mousemove', (e) => {
+        if (!isDragging || droneFpvMode) return;
+        spherical.theta -= (e.clientX - prevMouse.x) * 0.008;
+        spherical.phi = Math.max(0.35, Math.min(1.42, spherical.phi - (e.clientY - prevMouse.y) * 0.008));
+        updateCameraFromSpherical();
+        prevMouse = { x: e.clientX, y: e.clientY };
+      });
+    }
+
+    function updateCameraFromSpherical() {
+      if (!camera) return;
+      camera.position.x = spherical.radius * Math.sin(spherical.phi) * Math.sin(spherical.theta);
+      camera.position.y = spherical.radius * Math.cos(spherical.phi);
+      camera.position.z = spherical.radius * Math.sin(spherical.phi) * Math.cos(spherical.theta);
+      camera.lookAt(0, 0.6, 0);
+    }
+
+    function toggleDroneFPV() {
+      droneFpvMode = !droneFpvMode;
+      const btn = document.getElementById('fpv-toggle-btn');
+      if (btn) {
+        btn.textContent = droneFpvMode ? 'CÂMERA: DRONE FPV' : 'CÂMERA: ORBITAL';
+        btn.classList.toggle('border-amber', droneFpvMode);
+        btn.classList.toggle('text-amber', droneFpvMode);
+      }
+      if (!droneFpvMode) {
+        updateCameraFromSpherical();
+      }
+    }
+
+    function reset3DCamera() {
+      droneFpvMode = false;
+      const btn = document.getElementById('fpv-toggle-btn');
+      if (btn) {
+        btn.textContent = 'CÂMERA: ORBITAL';
+        btn.classList.remove('border-amber', 'text-amber');
+      }
+      spherical = { radius: 22, theta: 0.55, phi: 0.95 };
+      updateCameraFromSpherical();
+    }
+
+    function deformTerrainGeometry(biomeKey) {
+      if (!terrainMesh) return;
+      const cfg = biomeConfigs[biomeKey];
+      const pos = terrainMesh.geometry.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i);
+        const z = pos.getZ(i);
+        pos.setY(i, getTerrainElevation(x, z, biomeKey));
+      }
+      pos.needsUpdate = true;
+      terrainMesh.geometry.computeVertexNormals();
+      wireframeMesh.material.color.setHex(flirActive ? 0xF8AA14 : cfg.wireColor);
+
+      thermalTargets.forEach(t => {
+        t.group.position.y = getTerrainElevation(t.x, t.z, biomeKey) + 0.45;
+      });
+    }
+
+    function toggleThermalFLIR() {
+      flirActive = !flirActive;
+      const txt = document.getElementById('flir-status-text');
+      const cfg = biomeConfigs[currentBiomeKey];
+      if (flirActive) {
+        txt.textContent = "VISÃO FLIR: ATIVA";
+        wireframeMesh.material.color.setHex(0xF8AA14);
+        if (scanPlane) scanPlane.visible = true;
+        thermalTargets.forEach(t => t.group.visible = true);
+      } else {
+        txt.textContent = "VISÃO FLIR: RGB";
+        wireframeMesh.material.color.setHex(cfg.wireColor);
+        if (scanPlane) scanPlane.visible = false;
+        thermalTargets.forEach(t => t.group.visible = false);
+      }
+      populateBiomeVegetation(currentBiomeKey);
+    }
+
+    // ---------------------------------------------------------
+    // 5B. RELATÓRIO TÉCNICO DINÂMICO · DRONE THERMAL FLIR
+    // ---------------------------------------------------------
+    const flirDroneReportsData = {
+      amazonia: {
+        protocol: "CAY-FLIR-AMZ-2026",
+        title: "LAUDO RADIOMÉTRICO · AMAZÔNIA MERIDIONAL",
+        subtitle: "Varredura termográfica de dossel contínuo e sub-bosque para detecção não invasiva de fauna silvestre.",
+        area: 48.5,
+        gsd: "GSD 2.8 cm/px · Sobrep. 80/75%",
+        canopy: "86% Cobertura",
+        slope: "Declividade Média: 11.2°",
+        thermalDt: "+12.8 °C",
+        bgTemp: "Temp. Fundo: 23.4°C (FLIR LWIR)",
+        targetsCount: "03 Indivíduos",
+        confidence: "Taxa de Certeza: 96.4%",
+        targetsConfirmed: "3 registros confirmados",
+        targets: [
+          {
+            id: "FLIR-01",
+            popular: "Anta-brasileira",
+            scientific: "Tapirus terrestris",
+            group: "MASTOFAUNA",
+            temp: "36.2 °C (ΔT +12.8°)",
+            coords: "LAT -10.8214° / LON -65.3412°",
+            conduct: "Área de dessedentação preservada. Manter buffer de proteção de 150m no cronograma de supressão."
+          },
+          {
+            id: "FLIR-02",
+            popular: "Arara-vermelha",
+            scientific: "Ara chloropterus",
+            group: "AVIFAUNA",
+            temp: "39.4 °C (ΔT +16.0°)",
+            coords: "LAT -10.8198° / LON -65.3390°",
+            conduct: "Dormitório em castanheira centenária identificado. Árvore matriz georreferenciada e blindada."
+          },
+          {
+            id: "FLIR-03",
+            popular: "Jararaca-da-mata",
+            scientific: "Bothrops atrox",
+            group: "HERPETOFAUNA",
+            temp: "27.8 °C (ΔT +4.4°)",
+            coords: "LAT -10.8231° / LON -65.3428°",
+            conduct: "Assinatura ectotérmica em solo ripário. Equipe de resgate de fauna orientada para afugentamento prévio."
+          }
+        ],
+        opinion: "Varredura executada em dossel fechado com penetração infravermelha de ondas longas (LWIR 8-14μm). Ausência total de perturbação no comportamento da mastofauna e avifauna graças à altitude operacional estabilizada.",
+        flightWindow: "04h30 - 06h15 (Crepuscular)"
+      },
+      cerrado: {
+        protocol: "CAY-FLIR-CER-2026",
+        title: "LAUDO RADIOMÉTRICO · CERRADO & CUESTA PAULISTA",
+        subtitle: "Mapeamento infravermelho em mosaico savânico, campos limpos e matas de galeria da Cuesta.",
+        area: 62.0,
+        gsd: "GSD 2.4 cm/px · Sobrep. 80/70%",
+        canopy: "42% Cobertura",
+        slope: "Declividade Média: 16.8°",
+        thermalDt: "+15.2 °C",
+        bgTemp: "Temp. Fundo: 20.8°C (FLIR LWIR)",
+        targetsCount: "03 Indivíduos",
+        confidence: "Taxa de Certeza: 98.1%",
+        targetsConfirmed: "3 registros confirmados",
+        targets: [
+          {
+            id: "FLIR-01",
+            popular: "Lobo-guará",
+            scientific: "Chrysocyon brachyurus",
+            group: "MASTOFAUNA",
+            temp: "37.1 °C (ΔT +16.3°)",
+            coords: "LAT -22.8821° / LON -48.4415°",
+            conduct: "Deslocamento linear em borda de cerrado sensu stricto. Validação de corredor de fauna prioritário."
+          },
+          {
+            id: "FLIR-02",
+            popular: "Tamanduá-bandeira",
+            scientific: "Myrmecophaga tridactyla",
+            group: "MASTOFAUNA",
+            temp: "34.8 °C (ΔT +14.0°)",
+            coords: "LAT -22.8844° / LON -48.4439°",
+            conduct: "Forrageamento crepuscular ativo em cupinzeiros. Recomenda-se instalação de passagens inferiores de fauna."
+          },
+          {
+            id: "FLIR-03",
+            popular: "Cascavel",
+            scientific: "Crotalus durissus",
+            group: "HERPETOFAUNA",
+            temp: "25.6 °C (ΔT +4.8°)",
+            coords: "LAT -22.8795° / LON -48.4390°",
+            conduct: "Termorregulação em substrato arenoso de escarpa. Manejo herpetológico direcionado sem riscos operacionais."
+          }
+        ],
+        opinion: "Ambiente semiaberto com alto contraste radiométrico entre o solo frio da madrugada e a fauna endotérmica. Excelente precisão nas assinaturas e rápida delimitação de áreas prioritárias para licenciamento agro/infraestrutura.",
+        flightWindow: "05h00 - 06h30 (Madrugada)"
+      },
+      pantanal: {
+        protocol: "CAY-FLIR-PAN-2026",
+        title: "LAUDO RADIOMÉTRICO · PLANÍCIE PANTANEIRA",
+        subtitle: "Monitoramento de gradiente hídrico e assinaturas térmicas em vazantes, capões e corixos.",
+        area: 74.0,
+        gsd: "GSD 3.1 cm/px · Sobrep. 85/75%",
+        canopy: "34% Cobertura",
+        slope: "Declividade Média: 1.4°",
+        thermalDt: "+13.6 °C",
+        bgTemp: "Temp. Fundo: 24.2°C (Espelho d'Água)",
+        targetsCount: "03 Indivíduos",
+        confidence: "Taxa de Certeza: 97.5%",
+        targetsConfirmed: "3 registros confirmados",
+        targets: [
+          {
+            id: "FLIR-01",
+            popular: "Onça-pintada",
+            scientific: "Panthera onca",
+            group: "MASTOFAUNA",
+            temp: "38.0 °C (ΔT +13.8°)",
+            coords: "LAT -16.5042° / LON -56.6210°",
+            conduct: "Indivíduo em descanso sob cordilheira de capão. Zona de isolamento de 300m incorporada ao plano de obra."
+          },
+          {
+            id: "FLIR-02",
+            popular: "Jacaré-do-pantanal",
+            scientific: "Caiman yacare",
+            group: "HERPETOFAUNA",
+            temp: "29.8 °C (ΔT +5.6°)",
+            coords: "LAT -16.5015° / LON -56.6248°",
+            conduct: "Congregação em lagoa marginal sazonal. Monitoramento de dinâmica hídrica sem interferência acústica."
+          },
+          {
+            id: "FLIR-03",
+            popular: "Arara-azul-grande",
+            scientific: "Anodorhynchus hyacinthinus",
+            group: "AVIFAUNA",
+            temp: "40.1 °C (ΔT +15.9°)",
+            coords: "LAT -16.5070° / LON -56.6185°",
+            conduct: "Cavidade reprodutiva ativa em Manduvi (Sterculia apetala). Monitoramento térmico de ninho não invasivo."
+          }
+        ],
+        opinion: "O espelho d'água pantaneiro funciona como plano de referência térmica uniforme, destacando assinaturas tanto de grandes carnívoros em capões secos quanto de jacarés e aves em áreas ripárias.",
+        flightWindow: "04h00 - 05h45 (Noturno / Alvorada)"
+      },
+      mata_atlantica: {
+        protocol: "CAY-FLIR-MAT-2026",
+        title: "LAUDO RADIOMÉTRICO · SERRA DO MAR & MATA ATLÂNTICA",
+        subtitle: "Detecção térmica em encostas serranas de floresta ombrófila densa e névoa úmida.",
+        area: 39.0,
+        gsd: "GSD 2.2 cm/px · Sobrep. 85/80%",
+        canopy: "92% Cobertura",
+        slope: "Declividade Média: 28.5°",
+        thermalDt: "+14.4 °C",
+        bgTemp: "Temp. Fundo: 21.0°C (FLIR LWIR)",
+        targetsCount: "03 Indivíduos",
+        confidence: "Taxa de Certeza: 95.8%",
+        targetsConfirmed: "3 registros confirmados",
+        targets: [
+          {
+            id: "FLIR-01",
+            popular: "Bugio-ruivo",
+            scientific: "Alouatta guariba",
+            group: "MASTOFAUNA",
+            temp: "36.8 °C (ΔT +15.8°)",
+            coords: "LAT -23.5512° / LON -46.6340°",
+            conduct: "Bando em copa alta de palmito-juçara. Área demarcada como refúgio estrito no plano de supressão."
+          },
+          {
+            id: "FLIR-02",
+            popular: "Gavião-pombo-pequeno",
+            scientific: "Amadonastur lacernulatus",
+            group: "AVIFAUNA",
+            temp: "39.7 °C (ΔT +18.7°)",
+            coords: "LAT -23.5534° / LON -46.6318°",
+            conduct: "Poleiro de vigília em escarpa serrana úmida. Sem impacto sonoro identificado com voo a 120m AGL."
+          },
+          {
+            id: "FLIR-03",
+            popular: "Perereca-de-vidro",
+            scientific: "Hyalinobatrachium sp.",
+            group: "ANUROFAUNA",
+            temp: "24.5 °C (ΔT +3.5°)",
+            coords: "LAT -23.5490° / LON -46.6362°",
+            conduct: "Assinatura sutil em folhagem ripária próxima à cachoeira. Validação via bioacústica noturna recomendada."
+          }
+        ],
+        opinion: "Relevo acidentado e estratificação vertical complexa superados pela navegação automatizada com seguimento de terreno (Terrain Following) e lente FLIR de alta sensibilidade térmica (<30mK).",
+        flightWindow: "05h15 - 06h45 (Crepuscular)"
+      }
+    };
+
+    let activeDroneReportBiome = 'amazonia';
+
+    function updateDroneTelemetryReport(biomeKey) {
+      const rep = flirDroneReportsData[biomeKey] || flirDroneReportsData.amazonia;
+      activeDroneReportBiome = biomeKey;
+
+      const pProtocol = document.getElementById('flir-report-protocol');
+      const pTitle = document.getElementById('flir-report-title');
+      const pSubtitle = document.getElementById('flir-report-subtitle');
+      if (pProtocol) pProtocol.textContent = rep.protocol;
+      if (pTitle) pTitle.textContent = rep.title;
+      if (pSubtitle) pSubtitle.textContent = rep.subtitle;
+
+      // KPIs
+      const kArea = document.getElementById('kpi-area');
+      const kGsd = document.getElementById('kpi-gsd');
+      const kCanopy = document.getElementById('kpi-canopy');
+      const kSlope = document.getElementById('kpi-slope');
+      const kThermal = document.getElementById('kpi-thermal-dt');
+      const kBgTemp = document.getElementById('kpi-bg-temp');
+      const kTargets = document.getElementById('kpi-targets');
+      const kConf = document.getElementById('kpi-confidence');
+      const tCount = document.getElementById('flir-targets-count');
+
+      if (kArea) kArea.textContent = `${rep.area.toFixed(1)} ha`;
+      if (kGsd) kGsd.textContent = rep.gsd;
+      if (kCanopy) kCanopy.textContent = rep.canopy;
+      if (kSlope) kSlope.textContent = rep.slope;
+      if (kThermal) kThermal.textContent = rep.thermalDt;
+      if (kBgTemp) kBgTemp.textContent = rep.bgTemp;
+      if (kTargets) kTargets.textContent = rep.targetsCount;
+      if (kConf) kConf.textContent = rep.confidence;
+      if (tCount) tCount.textContent = rep.targetsConfirmed;
+
+      // Tabela de Alvos
+      const tbody = document.getElementById('flir-targets-tbody');
+      if (tbody) {
+        tbody.innerHTML = rep.targets.map(t => `
+          <tr class="hover:bg-[#F8AA14]/5 transition-colors">
+            <td class="py-3 px-4 font-bold text-amber">${t.id}</td>
+            <td class="py-3 px-4">
+              <div class="font-bold text-offwhite">${t.popular}</div>
+              <div class="italic text-mutedtext text-[11px]">${t.scientific}</div>
+              <div class="text-[10px] text-sage">${t.coords}</div>
+            </td>
+            <td class="py-3 px-4">
+              <span class="px-2 py-0.5 rounded bg-canopy border adaptive-border text-[10px] font-semibold text-offwhite">
+                ${t.group}
+              </span>
+            </td>
+            <td class="py-3 px-4 font-bold text-amber-text">${t.temp}</td>
+            <td class="py-3 px-4 text-mutedtext text-[11px] leading-relaxed max-w-xs">${t.conduct}</td>
+          </tr>
+        `).join('');
+      }
+
+      // Parecer Técnico
+      const pOpinion = document.getElementById('flir-tech-opinion');
+      const pWindow = document.getElementById('flir-flight-window');
+      if (pOpinion) pOpinion.textContent = rep.opinion;
+      if (pWindow) pWindow.textContent = rep.flightWindow;
+
+      lucide.createIcons();
+    }
+
+    let isScanningDrone = false;
+    function simulateNewDroneScan() {
+      if (isScanningDrone) return;
+      isScanningDrone = true;
+
+      const btn = document.getElementById('btn-simulate-scan');
+      const progressBox = document.getElementById('scan-progress-container');
+      const progressBar = document.getElementById('scan-progress-bar');
+      const progressPct = document.getElementById('scan-progress-pct');
+
+      if (btn) btn.disabled = true;
+      if (progressBox) progressBox.classList.remove('hidden');
+
+      let progress = 0;
+      const interval = setInterval(() => {
+        progress += Math.floor(Math.random() * 12) + 8;
+        if (progress > 100) progress = 100;
+
+        if (progressBar) progressBar.style.width = `${progress}%`;
+        if (progressPct) progressPct.textContent = `${progress}%`;
+
+        if (progress >= 100) {
+          clearInterval(interval);
+          setTimeout(() => {
+            if (progressBox) progressBox.classList.add('hidden');
+            if (progressBar) progressBar.style.width = '0%';
+            if (progressPct) progressPct.textContent = '0%';
+            if (btn) btn.disabled = false;
+            isScanningDrone = false;
+
+            // Recalcula ligeiramente métricas para simulação realista
+            const rep = flirDroneReportsData[activeDroneReportBiome];
+            if (rep) {
+              const deltaArea = (Math.random() * 3.6 - 1.8);
+              rep.area = Math.max(25, +(rep.area + deltaArea).toFixed(1));
+              const randomIndiv = Math.floor(Math.random() * 3) + 3;
+              rep.targetsCount = `0${randomIndiv} Indivíduos`;
+              rep.targetsConfirmed = `${randomIndiv} registros confirmados`;
+              updateDroneTelemetryReport(activeDroneReportBiome);
+            }
+
+            showToast(langState === 'pt'
+              ? `Varredura FLIR concluída! Novo laudo radiométrico gerado (${rep ? rep.protocol : 'OK'}).`
+              : `FLIR scan complete! New radiometric report generated (${rep ? rep.protocol : 'OK'}).`);
+          }, 450);
+        }
+      }, 120);
+    }
+
+    function copyDroneReport() {
+      const rep = flirDroneReportsData[activeDroneReportBiome] || flirDroneReportsData.amazonia;
+      const reportText = `=====================================================
+CAYMAN CIÊNCIA E MEIO AMBIENTE · CONSULTORIA AMBIENTAL
+RELATÓRIO TÉCNICO DE TELEMETRIA & VARREDURA DRONE FLIR
+Protocolo: ${rep.protocol}
+${rep.title}
+Data da Coleta: 2026-11-29 · Sensor: FLIR Vue Pro R 640 LWIR
+Responsável Técnico: Rafael Benetti (Biólogo UNESP / Mestre Zoologia UFMT)
+=====================================================
+
+1. PARÂMETROS OPERACIONAIS & TERRENO:
+- Área Mapeada: ${rep.area.toFixed(1)} ha (${rep.gsd})
+- Estrutura Vegetal: ${rep.canopy} · ${rep.slope}
+- Gradiente Térmico (ΔT): ${rep.thermalDt} (${rep.bgTemp})
+- Detecções Validadas: ${rep.targetsCount} (${rep.confidence})
+- Janela de Voo: ${rep.flightWindow} · Ruído: Nulo (< 48dB a 120m AGL)
+
+2. ASSINATURAS TÉRMICAS REGISTRADAS:
+${rep.targets.map(t => `• [${t.id}] ${t.popular} (${t.scientific}) - ${t.group}
+  Temp: ${t.temp} | Coords: ${t.coords}
+  Conduta: ${t.conduct}`).join('\n')}
+
+3. PARECER TÉCNICO CONCLUSIVO:
+${rep.opinion}
+
+Cayman Consultoria Ambiental — Ciência e Meio Ambiente (Fundada em 2022)
+contato@caymanambiental.com.br · +55 (65) 3000-0000
+=====================================================`;
+
+      const temp = document.createElement('textarea');
+      temp.value = reportText;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      temp.remove();
+
+      showToast(langState === 'pt'
+        ? `Laudo técnico ${rep.protocol} copiado para a área de transferência!`
+        : `Technical report ${rep.protocol} copied to clipboard!`);
+    }
+
+    function switch3DBiome(biomeKey) {
+      currentBiomeKey = biomeKey;
+      const cfg = biomeConfigs[biomeKey];
+      document.querySelectorAll('.biome-3d-btn').forEach(btn => {
+        btn.className = (btn.getAttribute('data-b3d') === biomeKey)
+          ? 'biome-3d-btn px-3 py-1.5 rounded-lg bg-amber text-[#090D08] font-mono text-xs font-bold cursor-pointer'
+          : 'biome-3d-btn px-3 py-1.5 rounded-lg bg-elevated border adaptive-border text-offwhite font-mono text-xs cursor-pointer';
+      });
+      document.getElementById('hud-biome-name').textContent = cfg.name;
+      document.getElementById('hud-telemetry-coords').textContent = cfg.coords;
+      const floraHud = document.getElementById('hud-flora-info');
+      if (floraHud) floraHud.textContent = cfg.floraInfo;
+      deformTerrainGeometry(biomeKey);
+      populateBiomeVegetation(biomeKey);
+      updateDroneTelemetryReport(biomeKey);
+    }
+
+    let clock = new THREE.Clock();
+    function animate3D() {
+      requestAnimationFrame(animate3D);
+      if (!renderer || !scene || !camera) return;
+      const t = clock.getElapsedTime();
+
+      if (droneGroup) {
+        const dx = Math.sin(t * 0.55) * 5.6;
+        const dz = Math.cos(t * 0.42) * 4.8;
+        const dy = 6.2 + Math.sin(t * 1.4) * 0.25;
+        droneGroup.position.set(dx, dy, dz);
+        droneGroup.rotation.y = Math.atan2(Math.cos(t * 0.55) * 5.6 * 0.55, -Math.sin(t * 0.42) * 4.8 * 0.42);
+        droneGroup.rotation.z = Math.sin(t * 0.55) * 0.08;
+
+        // Rotação rápida das 4 hélices
+        droneRotors.forEach((rotor, idx) => {
+          rotor.rotation.y += idx % 2 === 0 ? 0.55 : -0.55;
+        });
+
+        // Gimbal FLIR aponta suavemente para o alvo térmico mais próximo
+        if (gimbalGroup && thermalTargets.length > 0) {
+          let nearest = thermalTargets[0];
+          let minDist = Infinity;
+          thermalTargets.forEach(item => {
+            const dist = Math.hypot(item.x - dx, item.z - dz);
+            if (dist < minDist) {
+              minDist = dist;
+              nearest = item;
+            }
+          });
+          gimbalGroup.rotation.z = Math.sin(t * 1.2) * 0.12;
+          gimbalGroup.rotation.x = Math.cos(t * 0.9) * 0.1;
+
+          if (droneFpvMode) {
+            camera.position.set(dx, dy - 0.65, dz);
+            camera.lookAt(nearest.group.position.x, nearest.group.position.y, nearest.group.position.z);
+          }
+        }
+
+        thermalTargets.forEach((item, idx) => {
+          const s = 1 + Math.sin(t * 3 + idx) * 0.28;
+          item.halo.scale.set(s, s, 1);
+        });
+      }
+
+      if (!isDragging && !droneFpvMode) {
+        spherical.theta += 0.002;
+        updateCameraFromSpherical();
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    // ---------------------------------------------------------
+    // 6. CONTACT FORM SUBMISSION
+    // ---------------------------------------------------------
+    document.getElementById('contact-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const successBox = document.getElementById('form-success');
+      successBox.classList.remove('hidden');
+      showToast(langState === 'pt'
+        ? "Mensagem enviada com sucesso. Retornaremos em breve."
+        : "Message sent successfully. We'll be in touch soon.");
+      this.reset();
+    });
+
+    // ---------------------------------------------------------
+    // 7. BILINGUAL DICTIONARY (PT / EN)
+    // ---------------------------------------------------------
+    const i18nDict = {
+      pt: {
+        nav_sub: "Ciência e Meio Ambiente",
+        nav_home: "Início",
+        nav_about: "Sobre",
+        nav_services: "Serviços",
+        nav_contact: "Contato",
+        home_eyebrow: "Consultoria Ambiental · Brasil",
+        home_h1_1: "CIÊNCIA",
+        home_h1_2: "APLICADA.",
+        home_p: "10 anos de expertise em licenciamento ambiental, estudos de fauna e flora e recuperação de áreas degradadas em diversas regiões do Brasil.",
+        home_cta_1: "Nossos Serviços",
+        home_cta_2: "Quem Somos",
+        home_about_kicker: "Quem Somos",
+        home_card_label: "Instinto e Leitura",
+        home_card_1: "INSTINTO",
+        home_card_2: "AGUÇADO.",
+        home_card_3: "LEITURA PRECISA.",
+        home_about_p1: "Fundada em 2022 por Rafael Benetti, biólogo pela UNESP e mestre em Zoologia pela UFMT, a Cayman nasceu para preencher a distância entre a ciência de base e sua aplicação prática no licenciamento ambiental.",
+        home_about_p2: "O nome Cayman não é coincidência. É o gênero dos jacarés: animais de instinto aguçado, presença silenciosa e leitura precisa do ambiente. Uma metáfora ideal para o seu trabalho.",
+        home_about_btn: "Conheça a História",
+        stat_1: "Anos de Experiência",
+        stat_2: "Áreas de Atuação",
+        stat_3: "Grandes Clientes",
+        stat_4: "Biomas Atendidos",
+        home_srv_kicker: "Serviços",
+        home_srv_title: "O QUE FAZEMOS",
+        home_srv_all: "Ver todos",
+        prev_1_t: "FAUNA",
+        prev_1_d: "Inventários, monitoramentos e diagnósticos para EIA/RIMA. Especialistas por grupo taxonômico.",
+        prev_2_t: "FLORA",
+        prev_2_d: "Levantamentos fitossociológicos, diagnósticos de vegetação nativa e monitoramento de plantios.",
+        prev_3_t: "RECUPERAÇÃO",
+        prev_3_d: "Projetos de compensação ambiental, plantio e monitoramento de espécies nativas.",
+        prev_4_t: "LICENCIAMENTO",
+        prev_4_d: "Consultoria completa para empreendimentos que intervêm em vegetação nativa e corpos d'água.",
+        prev_5_t: "DRONE THERMAL",
+        prev_5_d: "Monitoramento e manejo de fauna silvestre com sensor térmico em vegetação densa e áreas de difícil acesso.",
+        learn_more: "Saiba mais",
+        bio_kicker: "Biodiversidade",
+        bio_title: "FAUNA EM CAMPO",
+        bio_desc: "Registros reais de trabalho de campo em diferentes biomas do Brasil. Cada espécie é parte da nossa história.",
+        home_cta_strip: "PRONTO PARA CONVERSAR?",
+        home_cta_btn: "Entre em Contato",
+        about_hero_tag: "Fundador · Biólogo · Zoólogo",
+        badge_unesp: "UNESP — Biologia",
+        badge_ufmt: "UFMT — Mestre Zoologia",
+        badge_founder: "Fundador Cayman 2022",
+        about_hist_label: "História",
+        about_pull_1: "DISTÂNCIA ZERO ENTRE",
+        about_pull_2: "CIÊNCIA E",
+        about_pull_3: "CAMPO.",
+        about_p1: "Biólogo formado pela Universidade Estadual Paulista (UNESP, Campus Botucatu/SP) e mestre em Zoologia pela Universidade Federal do Mato Grosso (UFMT, Campus Cuiabá/MT), com trajetória construída entre a universidade, incluindo passagem pelo INPA (Instituto Nacional de Pesquisas da Amazônia), e grandes operações de campo, como a Votorantim, Rafael Benetti identificou um espaço que precisava ser preenchido: a distância entre a ciência de base e a sua aplicação prática no licenciamento ambiental.",
+        about_p2: "Em 2022, fundou a Cayman. O nome não é coincidência, afinal, Cayman é o gênero dos jacarés, animais de instinto aguçado, presença silenciosa e leitura precisa do ambiente. Uma metáfora ideal para o seu trabalho.",
+        about_p3: "Já são 10 anos de trabalho em diversas regiões do Brasil, com especialistas nas áreas de atuação. Cada levantamento de campo, cada laudo, cada relatório de monitoramento carrega o peso de uma metodologia testada e de profissionais que entendem profundamente o que estão avaliando.",
+        about_p4: "Para os empreendedores, isso significa mais segurança jurídica, menos revisões e prazos que se cumprem. Para o meio ambiente, significa estudos que de fato informam decisões e não apenas preenchem protocolos.",
+        acad_label: "Trajetória Acadêmica",
+        acad_title: "FORMAÇÃO E PESQUISA",
+        acad_unesp: "Graduação pela UNESP Botucatu-SP — Iniciações científicas no Centro de Estudos de Venenos e Animais Peçonhentos (CEVAP/FMB, UNESP, Botucatu-SP).",
+        acad_ufmt: "Mestre em Zoologia pela UFMT Cuiabá-MT — Publicação do Livro \"Herpetofauna da Cuesta Paulista: Princípios Cuesta e Fauna Vol.1 e Guia de Campo Vol.2\"; Descrição da espécie de lagarto Tropidurus madeiramamore, endêmica de Rondônia.",
+        acad_butantan: "Técnico da Coleção Herpetológica \"Alphonse Richard Hoge\" do Instituto Butantan — Responsável por organização de expedições de coleta de herpetofauna pelos mais variados biomas brasileiros; Publicações de artigos científicos oriundos de pesquisas próprias e colaborativas.",
+        acad_inpa: "Atual Colaborador nos projetos de pesquisas de bioacústica de quelônios no Centro de Estudos de Quelônios Amazônicos (CEQUA, INPA - Manaus/AM).",
+        val_label: "Nossos Valores",
+        val_title: "O QUE NOS GUIA",
+        val_1_t: "RIGOR CIENTÍFICO",
+        val_1_d: "Cada levantamento, laudo e relatório carrega o peso de uma metodologia testada e de profissionais que entendem profundamente o que estão avaliando.",
+        val_2_t: "DECISÃO INFORMADA",
+        val_2_d: "Não apenas preenchemos protocolos. Produzimos estudos que de fato informam decisões e geram valor real para o empreendimento e para o meio ambiente.",
+        val_3_t: "PRESENÇA NO CAMPO",
+        val_3_d: "Mais segurança jurídica, menos revisões e prazos que se cumprem. Nossa presença de campo é o que garante a qualidade final de cada entrega.",
+        about_cta_strip: "VAMOS TRABALHAR JUNTOS?",
+        about_cta_btn: "Fale com a Cayman",
+        srv_hero_eyebrow: "05 Especialidades",
+        srv_hero_1: "O QUE",
+        srv_hero_2: "FAZEMOS.",
+        srv_hero_p: "Metodologia testada, especialistas em cada área e profissionais que entendem profundamente o que estão avaliando.",
+        srv_cta_strip: "PRECISA DE UM DIAGNÓSTICO?",
+        srv_cta_btn: "Solicite um Orçamento",
+        cnt_hero_eyebrow: "Fale Conosco",
+        cnt_hero_1: "VAMOS",
+        cnt_hero_2: "CONVERSAR.",
+        cnt_hero_p: "Para empreendedores que buscam segurança jurídica, estudos que informam decisões e prazos que se cumprem.",
+        cnt_form_label: "Envie uma Mensagem",
+        lbl_name: "Nome *",
+        lbl_company: "Empresa",
+        lbl_phone: "Telefone",
+        lbl_need: "Descreva sua necessidade *",
+        btn_send: "Enviar Mensagem",
+        form_ok: "Mensagem enviada com sucesso. Retornaremos em breve.",
+        cnt_info_label: "Informações",
+        info_phone: "Telefone",
+        info_lead: "Liderança",
+        info_lead_role: "Fundador & Biólogo Responsável",
+        info_edu: "Formação",
+        info_edu_val: "Biólogo (UNESP) · Mestre em Zoologia (UFMT)",
+        info_hours: "Atendimento",
+        info_hours_val: "Segunda a Sexta, das 08h às 18h",
+        sectors_kicker: "Setores & Operações de Campo",
+        sectors_title: "EXPERIÊNCIA EM GRANDES EMPREENDIMENTOS",
+        sectors_sub: "Histórico consolidado em operações de grande porte — incluindo atuação em projetos como Votorantim — com segurança jurídica e rigor técnico.",
+        sec_1_t: "MINERAÇÃO",
+        sec_1_d: "EIA/RIMA, monitoramento contínuo de fauna, supressão vegetal e PRADs de áreas mineradas.",
+        sec_2_t: "ENERGIA",
+        sec_2_d: "Linhas de transmissão, PCHs, UHEs e parques solares com afugentamento e resgate de fauna.",
+        sec_3_t: "INFRAESTRUTURA",
+        sec_3_d: "Rodovias, ferrovias e intervenções em APPs e corpos d'água com atendimento a condicionantes.",
+        sec_4_t: "AGRONEGÓCIO",
+        sec_4_d: "Inventários florísticos, compensação ambiental e varredura térmica FLIR em propriedades rurais.",
+        map_kicker: "Cobertura Nacional · 05+ Biomas",
+        map_title: "MAPA INTERATIVO DE ATUAÇÃO",
+        map_sub: "Selecione um bioma no mapa ou nos filtros abaixo para consultar os estados atendidos, protocolos de fauna/flora e tecnologias aplicadas em campo.",
+        pub_kicker: "Produção Bibliográfica & Taxonomia",
+        pub_title: "PUBLICAÇÕES & ACERVO CIENTÍFICO",
+        pub_btn: "Ver Ficha & Citação",
+        sim_badge: "// PRÉ-DIAGNÓSTICO RÁPIDO",
+        sim_desc: "Selecione o bioma e a frente técnica para preencher automaticamente a descrição do seu pedido ou enviar direto pelo WhatsApp.",
+        footer_bio: "Consultoria e assessoria ambiental especializada. Unindo rigor científico de base à aplicação prática no licenciamento de grandes operações.",
+        footer_nav: "Navegação",
+        footer_srv_p: "Atendimento e levantamentos de campo em todos os biomas do Brasil.",
+        footer_cta: "Solicitar Diagnóstico",
+        footer_copy: "© 2026 Cayman Consultoria Ambiental. Todos os direitos reservados."
+      },
+      en: {
+        nav_sub: "Science and Environment",
+        nav_home: "Home",
+        nav_about: "About",
+        nav_services: "Services",
+        nav_contact: "Contact",
+        home_eyebrow: "Environmental Consulting · Brazil",
+        home_h1_1: "SCIENCE",
+        home_h1_2: "APPLIED.",
+        home_p: "10 years of expertise in environmental licensing, fauna & flora studies, and degraded area recovery across Brazil.",
+        home_cta_1: "Our Services",
+        home_cta_2: "Who We Are",
+        home_about_kicker: "Who We Are",
+        home_card_label: "Instinct & Reading",
+        home_card_1: "SHARP",
+        home_card_2: "INSTINCT.",
+        home_card_3: "PRECISE READING.",
+        home_about_p1: "Founded in 2022 by Rafael Benetti, biologist from UNESP and Master in Zoology from UFMT, Cayman was built to bridge the gap between foundational science and its practical application in environmental licensing.",
+        home_about_p2: "The name Cayman is no coincidence. It's the genus of caimans: animals of sharp instinct, silent presence, and precise environmental reading. An ideal metaphor for his work.",
+        home_about_btn: "Our Story",
+        stat_1: "Years of Experience",
+        stat_2: "Areas of Practice",
+        stat_3: "Major Clients",
+        stat_4: "Biomes Covered",
+        home_srv_kicker: "Services",
+        home_srv_title: "WHAT WE DO",
+        home_srv_all: "View all",
+        prev_1_t: "FAUNA",
+        prev_1_d: "Inventories, monitoring and diagnostics for EIA/RIMA. Specialists per taxonomic group.",
+        prev_2_t: "FLORA",
+        prev_2_d: "Phytosociological surveys, native vegetation diagnostics, and planting monitoring.",
+        prev_3_t: "RECOVERY",
+        prev_3_d: "Environmental compensation projects, planting and monitoring of native species.",
+        prev_4_t: "LICENSING",
+        prev_4_d: "Full consulting for projects intervening in native vegetation and water bodies.",
+        prev_5_t: "THERMAL DRONE",
+        prev_5_d: "Wildlife monitoring and management with thermal sensors in dense vegetation and hard-to-access areas.",
+        learn_more: "Learn more",
+        bio_kicker: "Biodiversity",
+        bio_title: "WILDLIFE IN THE FIELD",
+        bio_desc: "Real records from fieldwork across Brazil's biomes. Every species is part of our story.",
+        home_cta_strip: "READY TO TALK?",
+        home_cta_btn: "Get in Touch",
+        about_hero_tag: "Founder · Biologist · Zoologist",
+        badge_unesp: "UNESP — Biology",
+        badge_ufmt: "UFMT — Zoology MSc",
+        badge_founder: "Cayman Founder 2022",
+        about_hist_label: "History",
+        about_pull_1: "ZERO DISTANCE BETWEEN",
+        about_pull_2: "SCIENCE AND",
+        about_pull_3: "FIELD.",
+        about_p1: "A biologist trained at UNESP (Botucatu/SP) and Master in Zoology from UFMT (Cuiabá/MT), with a career spanning university research—including time at INPA—and major field operations like Votorantim, Rafael Benetti identified a gap: the distance between foundational science and its practical application in environmental licensing.",
+        about_p2: "In 2022, he founded Cayman. The name is no coincidence: Cayman is the genus of caimans, animals of sharp instinct, silent presence, and precise environmental reading. An ideal metaphor for his work.",
+        about_p3: "Over 10 years of fieldwork across Brazil with specialists in each area. Every field survey, report, and monitoring document carries tested methodology and deep technical understanding.",
+        about_p4: "For entrepreneurs, this means greater legal certainty, fewer process revisions, and met deadlines. For the environment, it means studies that genuinely inform decisions rather than just fill protocols.",
+        acad_label: "Academic Background",
+        acad_title: "EDUCATION & RESEARCH",
+        acad_unesp: "Degree from UNESP Botucatu-SP. Scientific initiation at the Center for the Study of Venoms and Venomous Animals (CEVAP/FMB).",
+        acad_ufmt: "Master in Zoology from UFMT. Published 'Herpetofauna da Cuesta Paulista' (Vol.1 and Vol.2) and described the lizard species Tropidurus madeiramamore, endemic to Rondônia.",
+        acad_butantan: "Technician at the \"Alphonse Richard Hoge\" Herpetological Collection at Instituto Butantan — Organizer of field collection expeditions across Brazilian biomes; Publications of scientific papers.",
+        acad_inpa: "Current Collaborator on chelonian bioacoustic research projects at the Amazonian Chelonian Studies Center (CEQUA, INPA - Manaus/AM).",
+        val_label: "Our Values",
+        val_title: "WHAT GUIDES US",
+        val_1_t: "SCIENTIFIC RIGOR",
+        val_1_d: "Every survey, report, and assessment carries the weight of a tested methodology and professionals who deeply understand what they are evaluating.",
+        val_2_t: "INFORMED DECISION",
+        val_2_d: "We don't just fill out protocols. We produce studies that genuinely inform decisions and generate real value for both the project and the environment.",
+        val_3_t: "FIELD PRESENCE",
+        val_3_d: "Greater legal certainty, fewer revisions, and deadlines that are met. Our field presence is what guarantees the final quality of each deliverable.",
+        about_cta_strip: "LET'S WORK TOGETHER?",
+        about_cta_btn: "Talk to Cayman",
+        srv_hero_eyebrow: "05 Specialties",
+        srv_hero_1: "WHAT",
+        srv_hero_2: "WE DO.",
+        srv_hero_p: "Tested methodology, specialists in each area, and professionals who deeply understand what they are evaluating.",
+        srv_cta_strip: "NEED AN ASSESSMENT?",
+        srv_cta_btn: "Request a Quote",
+        cnt_hero_eyebrow: "Get In Touch",
+        cnt_hero_1: "LET'S",
+        cnt_hero_2: "TALK.",
+        cnt_hero_p: "For entrepreneurs seeking legal certainty, studies that inform decisions, and deadlines that are met.",
+        cnt_form_label: "Send a Message",
+        lbl_name: "Name *",
+        lbl_company: "Company",
+        lbl_phone: "Phone",
+        lbl_need: "Describe your need *",
+        btn_send: "Send Message",
+        form_ok: "Message sent successfully. We'll be in touch soon.",
+        cnt_info_label: "Information",
+        info_phone: "Phone",
+        info_lead: "Leadership",
+        info_lead_role: "Founder & Lead Biologist",
+        info_edu: "Background",
+        info_edu_val: "Biologist (UNESP) · MSc in Zoology (UFMT)",
+        info_hours: "Business Hours",
+        info_hours_val: "Monday to Friday, 8am to 6pm",
+        sectors_kicker: "Sectors & Field Operations",
+        sectors_title: "EXPERIENCE IN MAJOR OPERATIONS",
+        sectors_sub: "Proven track record in large-scale operations—including projects such as Votorantim—delivering legal certainty and scientific rigor.",
+        sec_1_t: "MINING",
+        sec_1_d: "EIA/RIMA, continuous wildlife monitoring, vegetation clearing, and PRADs for mined areas.",
+        sec_2_t: "ENERGY",
+        sec_2_d: "Transmission lines, hydropower, and solar plants with wildlife rescue and relocation.",
+        sec_3_t: "INFRASTRUCTURE",
+        sec_3_d: "Highways, railways, and APP/water body interventions compliant with license conditions.",
+        sec_4_t: "AGRIBUSINESS",
+        sec_4_d: "Floristic inventories, environmental compensation, and FLIR thermal surveys on rural properties.",
+        map_kicker: "National Coverage · 05+ Biomes",
+        map_title: "INTERACTIVE BIOMES & FIELD MAP",
+        map_sub: "Select a biome on the map or filters below to inspect covered states, fauna/flora protocols, and field technologies.",
+        pub_kicker: "Bibliography & Taxonomy",
+        pub_title: "SCIENTIFIC PUBLICATIONS & REPOSITORY",
+        pub_btn: "View Abstract & Citation",
+        sim_badge: "// QUICK PRE-ASSESSMENT",
+        sim_desc: "Select the biome and specialty to auto-fill your inquiry or request a direct WhatsApp quote.",
+        footer_bio: "Specialized environmental consulting and advisory. Bridging base science and practical application in major licensing operations.",
+        footer_nav: "Navigation",
+        footer_srv_p: "Field surveys and consulting in all biomes of Brazil.",
+        footer_cta: "Request Assessment",
+        footer_copy: "© 2026 Cayman Environmental Consulting. All rights reserved."
+      }
+    };
+
+    function setLanguage(lang) {
+      langState = lang;
+      const d = i18nDict[lang];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.getAttribute('data-i18n');
+        if (d[k]) el.textContent = d[k];
+      });
+      const ptBtn = document.getElementById('lang-pt');
+      const enBtn = document.getElementById('lang-en');
+      if (lang === 'pt') {
+        ptBtn.className = 'px-2.5 py-1 rounded-full bg-amber text-[#090D08] font-bold transition-all cursor-pointer';
+        enBtn.className = 'px-2.5 py-1 rounded-full text-mutedtext hover:text-offwhite transition-all cursor-pointer';
+      } else {
+        enBtn.className = 'px-2.5 py-1 rounded-full bg-amber text-[#090D08] font-bold transition-all cursor-pointer';
+        ptBtn.className = 'px-2.5 py-1 rounded-full text-mutedtext hover:text-offwhite transition-all cursor-pointer';
+      }
+      applyColorTheme(currentTheme, false);
+    }
+
+    document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+      document.getElementById('mobile-menu').classList.toggle('hidden');
+    });
+
+    function showToast(msg) {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = 'pointer-events-auto flex items-center gap-3 bg-[#1A1D0B] border border-amber text-[#F4F3EE] px-5 py-3.5 rounded-xl shadow-2xl text-xs sm:text-sm font-medium transition-all duration-300 opacity-0 translate-y-2';
+      el.innerHTML = `<i data-lucide="check-circle" class="w-4 h-4 text-amber shrink-0"></i><span>${msg}</span>`;
+      container.appendChild(el);
+      lucide.createIcons();
+      requestAnimationFrame(() => el.classList.remove('opacity-0', 'translate-y-2'));
+      setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => el.remove(), 300);
+      }, 3800);
+    }
+
+    window.addEventListener('load', () => {
+      applyColorTheme(currentTheme, false);
+      selectBrazilBiome('amazonia');
+      updateDroneTelemetryReport('amazonia');
+      const initialHash = window.location.hash.replace('#', '');
+      navigateTo(validPages.includes(initialHash) ? initialHash : 'inicio');
+      init3DEngine();
+      animate3D();
+    });
+  </script>
+</body>
+</html>
