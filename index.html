@@ -464,51 +464,103 @@
             <div class="grid lg:grid-cols-12 gap-8 items-center">
               <!-- Mapa SVG Estilizado do Brasil por Biomas -->
               <div class="lg:col-span-6 surface-card rounded-2xl p-6 sm:p-8 flex flex-col items-center justify-center relative overflow-hidden">
-                <div class="w-full flex items-center justify-between font-mono text-[11px] text-mutedtext mb-3">
+                <div class="w-full flex items-center justify-between font-mono text-[11px] text-mutedtext mb-2">
                   <span>BRASIL · ZONAS BIOGEOGRÁFICAS</span>
                   <span class="text-amber-text font-semibold" id="map-active-badge">AMAZÔNIA</span>
                 </div>
 
-                <svg id="brazil-biomes-svg" viewBox="0 0 460 440" class="w-full max-w-[400px] h-auto select-none">
+                <!-- Legenda Compacta Superior -->
+                <div class="w-full flex items-center justify-start gap-4 font-mono text-[10px] text-mutedtext mb-3 border-b adaptive-border pb-2.5">
+                  <div class="flex items-center gap-1.5">
+                    <span class="w-2.5 h-2.5 rounded-sm bg-amber/35 border border-amber"></span>
+                    <span>Bioma Clicável</span>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-amber ring-2 ring-amber/40"></span>
+                    <span>Base / Expedição Científica</span>
+                  </div>
+                </div>
+
+                <svg id="brazil-biomes-svg" viewBox="0 0 460 440" class="w-full max-w-[420px] h-auto select-none">
+                  <defs>
+                    <!-- Filtro de Glow Suave para Bioma Ativo -->
+                    <filter id="biome-glow" x="-20%" y="-20%" width="140%" height="140%">
+                      <feGaussianBlur stdDeviation="3.5" result="blur" />
+                      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                    </filter>
+                  </defs>
+
+                  <style>
+                    .biome-contour {
+                      cursor: pointer;
+                      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+                    }
+                    .biome-contour:hover {
+                      filter: drop-shadow(0 0 6px rgba(248, 170, 20, 0.55));
+                      stroke: #F8AA14 !important;
+                      stroke-width: 2px !important;
+                    }
+                  </style>
+
                   <!-- Amazônia (Norte / Noroeste) -->
-                  <path id="biome-path-amazonia" onclick="selectBrazilBiome('amazonia')" class="cursor-pointer transition-all duration-300"
-                    d="M 110,45 L 185,32 L 245,55 L 275,95 L 265,155 L 210,185 L 160,195 L 105,180 L 42,165 L 32,125 L 68,85 Z"
-                    fill="rgba(248, 170, 20, 0.35)" stroke="#F8AA14" stroke-width="2.5" />
+                  <path id="biome-path-amazonia" onclick="selectBrazilBiome('amazonia')" class="biome-contour"
+                    d="M 95,38 C 130,28 178,22 215,26 C 248,30 270,54 282,88 C 290,112 280,140 268,158 C 250,172 226,182 202,188 C 170,194 138,198 108,186 C 72,172 38,160 26,128 C 18,98 48,65 75,48 Z"
+                    fill="rgba(248, 170, 20, 0.35)" stroke="#F8AA14" stroke-width="2.5" filter="url(#biome-glow)" />
 
                   <!-- Caatinga (Nordeste Semiárido) -->
-                  <path id="biome-path-caatinga" onclick="selectBrazilBiome('caatinga')" class="cursor-pointer transition-all duration-300"
-                    d="M 275,95 L 365,98 L 415,132 L 402,188 L 352,208 L 320,175 L 265,155 Z"
+                  <path id="biome-path-caatinga" onclick="selectBrazilBiome('caatinga')" class="biome-contour"
+                    d="M 282,88 C 310,84 352,86 388,98 C 418,110 430,134 424,165 C 416,190 392,205 364,212 C 344,198 326,178 302,165 C 278,152 268,158 282,88 Z"
                     fill="rgba(143, 168, 133, 0.16)" stroke="#8FA885" stroke-width="1.5" />
 
                   <!-- Cerrado (Brasil Central) -->
-                  <path id="biome-path-cerrado" onclick="selectBrazilBiome('cerrado')" class="cursor-pointer transition-all duration-300"
-                    d="M 210,185 L 265,155 L 320,175 L 345,225 L 315,285 L 245,305 L 195,265 L 180,220 Z"
+                  <path id="biome-path-cerrado" onclick="selectBrazilBiome('cerrado')" class="biome-contour"
+                    d="M 202,188 C 226,182 250,172 268,158 C 278,152 302,165 326,178 C 344,198 358,225 350,254 C 340,280 314,298 280,306 C 244,310 216,290 198,264 C 182,240 184,214 202,188 Z"
                     fill="rgba(143, 168, 133, 0.16)" stroke="#8FA885" stroke-width="1.5" />
 
                   <!-- Pantanal (Oeste / MT e MS) -->
-                  <path id="biome-path-pantanal" onclick="selectBrazilBiome('pantanal')" class="cursor-pointer transition-all duration-300"
-                    d="M 148,215 L 180,220 L 195,265 L 185,312 L 145,302 L 138,255 Z"
+                  <path id="biome-path-pantanal" onclick="selectBrazilBiome('pantanal')" class="biome-contour"
+                    d="M 146,218 C 166,215 180,228 186,245 C 192,268 188,294 176,312 C 155,318 138,300 132,274 C 128,248 136,225 146,218 Z"
                     fill="rgba(143, 168, 133, 0.16)" stroke="#8FA885" stroke-width="1.5" />
 
                   <!-- Mata Atlântica (Faixa Leste / Sudeste / Sul) -->
-                  <path id="biome-path-mata_atlantica" onclick="selectBrazilBiome('mata_atlantica')" class="cursor-pointer transition-all duration-300"
-                    d="M 352,208 L 402,188 L 388,265 L 335,328 L 275,375 L 235,412 L 202,388 L 225,342 L 245,305 L 315,285 L 345,225 Z"
+                  <path id="biome-path-mata_atlantica" onclick="selectBrazilBiome('mata_atlantica')" class="biome-contour"
+                    d="M 364,212 C 392,205 408,232 400,268 C 390,304 366,332 342,354 C 314,375 278,390 248,396 C 235,386 230,366 236,346 C 244,324 260,312 280,306 C 314,298 340,280 350,254 C 358,225 344,198 364,212 Z"
                     fill="rgba(143, 168, 133, 0.16)" stroke="#8FA885" stroke-width="1.5" />
 
-                  <!-- Pins de Base & Expedições -->
+                  <!-- Pampa (Extremo Sul / Campos Sulinos) -->
+                  <path id="biome-path-pampa" onclick="selectBrazilBiome('pampa')" class="biome-contour"
+                    d="M 248,396 C 265,400 268,416 262,428 C 252,438 232,440 216,436 C 200,430 196,418 204,406 C 215,394 232,392 248,396 Z"
+                    fill="rgba(143, 168, 133, 0.16)" stroke="#8FA885" stroke-width="1.5" />
+
+                  <!-- Pins de Base & Expedições Científicas com Fundo Protetor -->
                   <g class="pointer-events-none">
-                    <!-- Manaus / INPA -->
-                    <circle cx="155" cy="108" r="5" fill="#F8AA14" />
-                    <text x="165" y="112" fill="#F4F3EE" font-family="JetBrains Mono, monospace" font-size="9">MANAUS · INPA/CEQUA</text>
-                    <!-- Rondônia / Madeira-Mamoré -->
-                    <circle cx="102" cy="162" r="4.5" fill="#F8AA14" />
-                    <text x="52" y="153" fill="#F4F3EE" font-family="JetBrains Mono, monospace" font-size="8.5">RO · T. madeiramamore</text>
+                    <!-- Manaus / INPA / CEQUA -->
+                    <g transform="translate(148, 102)">
+                      <circle cx="0" cy="0" r="5" fill="#F8AA14" stroke="#090D08" stroke-width="1.5" />
+                      <rect x="8" y="-9" width="124" height="17" rx="4" fill="#090D08" fill-opacity="0.9" stroke="#F8AA14" stroke-opacity="0.45" stroke-width="0.8" />
+                      <text x="14" y="3.5" fill="#F4F3EE" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="600">MANAUS · INPA/CEQUA</text>
+                    </g>
+
+                    <!-- Rondônia / Madeira-Mamoré (Espécie Tropidurus madeiramamore) -->
+                    <g transform="translate(104, 168)">
+                      <circle cx="0" cy="0" r="4.5" fill="#F8AA14" stroke="#090D08" stroke-width="1.5" />
+                      <rect x="8" y="-9" width="148" height="17" rx="4" fill="#090D08" fill-opacity="0.9" stroke="#F8AA14" stroke-opacity="0.45" stroke-width="0.8" />
+                      <text x="14" y="3.5" fill="#F4F3EE" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="600">RO · T. madeiramamore</text>
+                    </g>
+
                     <!-- Cuiabá / UFMT -->
-                    <circle cx="176" cy="242" r="5" fill="#F8AA14" />
-                    <text x="122" y="234" fill="#F4F3EE" font-family="JetBrains Mono, monospace" font-size="9">CUIABÁ · UFMT</text>
+                    <g transform="translate(178, 244)">
+                      <circle cx="0" cy="0" r="5" fill="#F8AA14" stroke="#090D08" stroke-width="1.5" />
+                      <rect x="-98" y="-22" width="94" height="17" rx="4" fill="#090D08" fill-opacity="0.9" stroke="#F8AA14" stroke-opacity="0.45" stroke-width="0.8" />
+                      <text x="-92" y="-10" fill="#F4F3EE" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="600">CUIABÁ · UFMT</text>
+                    </g>
+
                     <!-- Botucatu / SP / Butantan -->
-                    <circle cx="282" cy="318" r="5" fill="#F8AA14" />
-                    <text x="242" y="334" fill="#F4F3EE" font-family="JetBrains Mono, monospace" font-size="9">SP · UNESP / BUTANTAN</text>
+                    <g transform="translate(288, 318)">
+                      <circle cx="0" cy="0" r="5" fill="#F8AA14" stroke="#090D08" stroke-width="1.5" />
+                      <rect x="10" y="-8" width="134" height="17" rx="4" fill="#090D08" fill-opacity="0.9" stroke="#F8AA14" stroke-opacity="0.45" stroke-width="0.8" />
+                      <text x="16" y="4.5" fill="#F4F3EE" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="600">SP · UNESP / BUTANTAN</text>
+                    </g>
                   </g>
                 </svg>
 
@@ -519,6 +571,7 @@
                   <button onclick="selectBrazilBiome('pantanal')" data-map-btn="pantanal" class="map-biome-btn px-3 py-1.5 rounded-lg bg-canopy border adaptive-border text-offwhite font-mono text-xs cursor-pointer">Pantanal</button>
                   <button onclick="selectBrazilBiome('mata_atlantica')" data-map-btn="mata_atlantica" class="map-biome-btn px-3 py-1.5 rounded-lg bg-canopy border adaptive-border text-offwhite font-mono text-xs cursor-pointer">Mata Atlântica</button>
                   <button onclick="selectBrazilBiome('caatinga')" data-map-btn="caatinga" class="map-biome-btn px-3 py-1.5 rounded-lg bg-canopy border adaptive-border text-offwhite font-mono text-xs cursor-pointer">Caatinga</button>
+                  <button onclick="selectBrazilBiome('pampa')" data-map-btn="pampa" class="map-biome-btn px-3 py-1.5 rounded-lg bg-canopy border adaptive-border text-offwhite font-mono text-xs cursor-pointer">Pampa</button>
                 </div>
               </div>
 
@@ -1608,6 +1661,8 @@
         name: "Amazônia",
         states: "AM, PA, RO, RR, AC, AP, TO, MA, MT",
         focus: "Inventários em floresta ombrófila densa/aberta, bioacústica de quelônios (parceria INPA/CEQUA), monitoramento de grandes mamíferos e resgate de fauna em operações fluviais e hidrelétricas.",
+        taxa: "Mastofauna de grande porte, Quelônios aquáticos (Podocnemididae), Ictiofauna de corredeiras e Avifauna de dossel.",
+        tech: "Drone Thermal FLIR LWIR, gravadores autônomos Song Meter (SM4), telemetria via rádio VHF e armadilhamento fotográfico de copa.",
         protocols: [
           "Bioacústica passiva de anuros e quelônios em sistemas ripários",
           "Varredura térmica com drone FLIR em dossel fechado",
@@ -1619,6 +1674,8 @@
         name: "Cerrado",
         states: "GO, TO, MT, MS, MG, BA, SP, DF, MA, PI",
         focus: "Levantamento fitossociológico e de herpetofauna na Cuesta Paulista e Brasil Central. Diagnósticos de savana estépica, campos limpos e matas de galeria para agro e mineração.",
+        taxa: "Herpetofauna endêmica de Cuesta, carnívoros campestres (Chrysocyon brachyurus), avifauna de sub-bosque e flora lenhosa tortuosa.",
+        tech: "Linhas padronizadas de pitfall traps com direcionadores de lona, cubagem florestal georreferenciada e modelagem de conectividade.",
         protocols: [
           "Pitfall traps (armadilhas de interceptação e queda) padronizadas",
           "Busca ativa diurna e noturna em manchas de cerrado sensu stricto",
@@ -1630,6 +1687,8 @@
         name: "Pantanal",
         states: "MT, MS",
         focus: "Ecologia de áreas alagáveis, monitoramento de arara-azul, conservação de Panthera onca, manejo de jacarés (gênero Caiman) e dinâmica hídrica sazonal para projetos de infraestrutura.",
+        taxa: "Grandes felinos, Caiman yacare, Anodorhynchus hyacinthinus, Cervídeos pantaneiros e flora de capões e cordilheiras.",
+        tech: "Censos aéreos noturnos térmicos com drone, transectos fluviais motorizados geoposicionados e monitoramento de ninhos em Manduvis.",
         protocols: [
           "Monitoramento por transectos aquáticos e censos aéreos térmicos",
           "Busca ativa em cordilheiras, capões e baías sazonais",
@@ -1641,6 +1700,8 @@
         name: "Mata Atlântica",
         states: "SP, RJ, MG, ES, PR, SC, RS, BA, SE, AL, PE, PB, RN, CE, PI, GO, MS",
         focus: "Estudos de alta sensibilidade biológica na Serra do Mar e interior paulista (UNESP Botucatu e Butantan). Ampla experiência com espécies ameaçadas e florestas em regeneração.",
+        taxa: "Herpetofauna de serrapilheira (Bothrops sp., Hylidae), primatas ameaçados (Alouatta guariba), orquídeas e bromélias epífitas.",
+        tech: "Seguimento automatizado de terreno em encostas serranas (Terrain Following), redes de neblina estratificadas e fitossociologia CONAMA.",
         protocols: [
           "Inventário herpetológico sistemático conforme metodologias do Butantan",
           "Redes de neblina para avifauna e quirópteros em diferentes estratos",
@@ -1651,12 +1712,27 @@
       caatinga: {
         name: "Caatinga",
         states: "BA, PE, CE, PI, PB, RN, AL, SE, MG",
-        focus: "Consultoria especializada para parques eólicos e complexos solares. Diagnósticos rápidos de biodiversidade em vegetação xerófila e monitoramento de quirópteros e avifauna.",
+        focus: "Consultoria especializada para complexos eólicos e solares. Diagnósticos rápidos de biodiversidade em vegetação xerófila e monitoramento de quirópteros e avifauna migratória.",
+        taxa: "Quirópteros cavernícolas, avifauna de caatinga arbórea, répteis psamófilos e cactáceas endêmicas prioritárias.",
+        tech: "Detectores de ultrassom Pettersson/Anabat para quirópteros, radar ornitológico e levantamentos florísticos rápidos (RAP).",
         protocols: [
           "Monitoramento de colisão e rotas migratórias para empreendimentos eólicos",
           "Detecção ultrassônica de morcegos e inventário acústico",
           "Levantamento de flora endêmica e espécies suculentas/cactáceas",
           "Planos de afugentamento e salvamento de fauna na supressão"
+        ]
+      },
+      pampa: {
+        name: "Pampa",
+        states: "RS",
+        focus: "Avaliação ecológica de formações campestres contínuas e banhados do extremo sul. Diagnósticos para silvicultura, energia renovável, linhas de transmissão e agricultura de grãos.",
+        taxa: "Avifauna campestre migratória e de banhado, pequenos mamíferos subterrâneos (Ctenomys), anurofauna austro-brasileira e gramíneas nativas.",
+        tech: "Transectos lineares por pontos de escuta ornitológica, armadilhamento Sherman/Tomahawk e censos térmicos de fauna campestre rasteira.",
+        protocols: [
+          "Inventário de avifauna campestre e monitoramento de rotas austrais",
+          "Levantamento fitossociológico de estepes e campos graminóides nativos",
+          "Mapeamento de Áreas de Preservação Permanente (APPs) em banhados",
+          "Planos de manejo e mitigação para implantação de linhas de transmissão"
         ]
       }
     };
@@ -1670,6 +1746,7 @@
         path.setAttribute('fill', 'rgba(143, 168, 133, 0.16)');
         path.setAttribute('stroke', '#8FA885');
         path.setAttribute('stroke-width', '1.5');
+        path.removeAttribute('filter');
       });
 
       const activePath = document.getElementById(`biome-path-${biomeKey}`);
@@ -1677,6 +1754,7 @@
         activePath.setAttribute('fill', 'rgba(248, 170, 20, 0.35)');
         activePath.setAttribute('stroke', '#F8AA14');
         activePath.setAttribute('stroke-width', '2.5');
+        activePath.setAttribute('filter', 'url(#biome-glow)');
       }
 
       document.querySelectorAll('.map-biome-btn').forEach(btn => {
@@ -1694,17 +1772,38 @@
               <span class="font-mono text-[11px] uppercase tracking-widest text-amber-text font-semibold">BIOMA SELECIONADO</span>
               <h4 class="font-display text-4xl tracking-wide text-offwhite mt-0.5">${data.name}</h4>
             </div>
-            <span class="font-mono text-xs px-3 py-1.5 rounded-lg bg-canopy border adaptive-border text-sage">${data.states}</span>
+            <span class="font-mono text-xs px-3 py-1.5 rounded-lg bg-canopy border adaptive-border text-sage font-semibold">${data.states}</span>
           </div>
+
           <p class="text-sm sm:text-base text-mutedtext leading-relaxed">${data.focus}</p>
+
+          <!-- 2 Cartões Internos: Grupos & Abordagem Técnica -->
+          <div class="grid sm:grid-cols-2 gap-3.5 pt-1">
+            <div class="bg-canopy/65 rounded-xl p-3.5 border adaptive-border">
+              <div class="font-mono text-[11px] uppercase tracking-wider text-amber-text font-bold flex items-center gap-1.5 mb-1.5">
+                <i data-lucide="binoculars" class="w-3.5 h-3.5 text-amber"></i>
+                Grupos &amp; Foco Ecológico
+              </div>
+              <p class="text-xs text-offwhite/90 leading-relaxed">${data.taxa}</p>
+            </div>
+            <div class="bg-canopy/65 rounded-xl p-3.5 border adaptive-border">
+              <div class="font-mono text-[11px] uppercase tracking-wider text-amber-text font-bold flex items-center gap-1.5 mb-1.5">
+                <i data-lucide="cpu" class="w-3.5 h-3.5 text-amber"></i>
+                Abordagem Técnica
+              </div>
+              <p class="text-xs text-offwhite/90 leading-relaxed">${data.tech}</p>
+            </div>
+          </div>
+
           <div>
-            <div class="font-mono text-xs uppercase tracking-wider text-offwhite mb-2.5">Protocolos Aplicados em Campo:</div>
+            <div class="font-mono text-xs uppercase tracking-wider text-offwhite font-semibold mb-2.5">Protocolos Aplicados em Campo:</div>
             <ul class="space-y-2 text-xs sm:text-sm text-offwhite">
               ${data.protocols.map(p => `<li class="flex items-start gap-2.5"><span class="w-1.5 h-1.5 rounded-full bg-amber mt-2 shrink-0"></span><span>${p}</span></li>`).join('')}
             </ul>
           </div>
+
           <div class="pt-2">
-            <button onclick="requestBiomeQuote('${data.name}')" class="inline-flex items-center gap-2 bg-amber hover:bg-amber-400 text-[#090D08] font-display tracking-wider text-base px-5 py-2.5 rounded-xl transition-all cursor-pointer">
+            <button onclick="requestBiomeQuote('${data.name}')" class="inline-flex items-center gap-2 bg-amber hover:bg-amber-400 text-[#090D08] font-display tracking-wider text-base px-5 py-2.5 rounded-xl transition-all cursor-pointer shadow">
               <span>Solicitar Estudo neste Bioma</span>
               <i data-lucide="arrow-right" class="w-4 h-4"></i>
             </button>
